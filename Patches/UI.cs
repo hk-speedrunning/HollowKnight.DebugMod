@@ -28,6 +28,13 @@ public static partial class BasePatches
         __instance.focusOnMouseHover = __state;
     }
 
+#if HK1578_OR_OLDER
+    private static void OnCursor()
+    {
+        UnityEngine.Cursor.visible = DebugMod.settings.ShowCursorWhileUnpaused || GameManager.instance.isPaused;
+        if (DebugMod.settings.ShowCursorWhileUnpaused) UIManager.instance.inputModule.allowMouseInput = true;
+    }
+#else
     [HarmonyPatch(typeof(InputHandler), nameof(InputHandler.SetCursorVisible))]
     [HarmonyPrefix]
     private static void SetCursorVisible(ref bool value)
@@ -38,6 +45,7 @@ public static partial class BasePatches
             value = true;
         }
     }
+#endif
 
     #endregion
 

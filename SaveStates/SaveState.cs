@@ -274,7 +274,9 @@ public class SaveState
         DebugMod.CurrentInvulnCoro = null;
         DebugMod.CurrentDieCoro = null;
         DebugMod.CurrentPlayerDeadCoro = null;
+#if !HK1578_OR_OLDER
         HeroController.instance.hazardInvulnRoutine = null;
+#endif
 
         //fixes knockback storage
         HeroController.instance.CancelDamageRecoil();
