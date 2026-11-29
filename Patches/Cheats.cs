@@ -86,6 +86,7 @@ public static partial class BasePatches
         return name == nameof(PlayerData.nailDamage) ? orig + DebugMod.extraNailDamage : orig;
     }
 
+#if !HK1578_OR_OLDER
     // On later patches (at least <=1.0.30000) TimeManager.UpdateTimeScale checks for IsCheatsEnabled;
     // we replace with our own method to shortcut this check when necessary.
     [HarmonyILManipulator]
@@ -105,6 +106,7 @@ public static partial class BasePatches
         cursor.Remove();
         cursor.EmitDelegate(() => TimeScale.IsUsingSpedUpTime || CheatManager.IsCheatsEnabled);
     }
+#endif
 
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.SaveLevelState))]
     [HarmonyPrefix]
