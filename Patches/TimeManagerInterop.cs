@@ -8,6 +8,17 @@ public static partial class BasePatches
 {
     private static TimeManager.TimeControlInstance tTimeController = new(1, TimeManager.TimeControlInstance.Type.Multiplicative);
 
+#if HK1315_OR_OLDER
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.SetTimeScale), typeof(float))]
+    [HarmonyPrefix]
+    private static bool SetTimeScale(float newTimeScale)
+    {
+        TimeController.GenericTimeScale = newTimeScale < 0.01f ? 0f : newTimeScale;
+
+        return false;
+    }
+#endif
+
     [HarmonyPatch(typeof(TimeController), nameof(TimeController.SetTimeScaleFactor))]
     [HarmonyPrefix]
     private static bool SetTimeScaleFactor(ref float field, float val)
