@@ -8,7 +8,6 @@ using DebugMod.UI.Canvas;
 using DebugMod.UI.CommandPalette;
 using DebugMod.UI.Dialogs;
 using System;
-using System.Drawing;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -20,7 +19,7 @@ public class GUIController : MonoBehaviour
     public Vector3 hazardLocation;
     public string respawnSceneWatch;
     internal static readonly HitboxViewer hitboxes = new();
-    private Size resolution;
+    private Vector2Int resolution;
     internal LanguageSetting language;
 
     private float? lastRescale;
@@ -91,7 +90,7 @@ public class GUIController : MonoBehaviour
         try
         {
             CommandPaletteController.Unload();
-            resolution = new Size(Screen.width, Screen.height);
+            resolution = new Vector2Int(Screen.width, Screen.height);
             language = Localization.CurrentLanguage;
 
             if (canvas)
@@ -147,9 +146,9 @@ public class GUIController : MonoBehaviour
 
         Profiler.NewFrame();
 
-        if (!resolution.IsEmpty && (resolution.Width != Screen.width || resolution.Height != Screen.height))
+        if (resolution != Vector2Int.zero && (resolution.x != Screen.width || resolution.y != Screen.height))
         {
-            resolution = new Size(Screen.width, Screen.height);
+            resolution = new Vector2Int(Screen.width, Screen.height);
             lastRescale = Time.realtimeSinceStartup;
         }
 

@@ -456,7 +456,7 @@ public class SaveState
             GameManager.instance.FadeSceneIn();
             GameManager.instance.isPaused = false;
             GameCameras.instance.ResumeCameraShake();
-            if (HeroController.SilentInstance != null)
+            if (HeroController._instance != null)
             {
                 HeroController.instance.UnPause();
             }
@@ -487,7 +487,7 @@ public class SaveState
         //bench storage
         GameManager.instance.SetPlayerDataBool(nameof(PlayerData.atBench), false);
 
-        if (HeroController.SilentInstance != null)
+        if (HeroController._instance != null)
         {
             if (HeroController.instance.cState.onConveyor || HeroController.instance.cState.onConveyorV || HeroController.instance.cState.inConveyorZone)
             {
