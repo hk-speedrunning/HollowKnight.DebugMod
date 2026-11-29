@@ -6,6 +6,7 @@
     <!-- Steam library location for convenience defining the below. -->
     <GameBaseDir>C:/Program Files (x86)/Steam/steamapps/common</GameBaseDir>
     <!-- Paths to each install. -->
+    <HkGameDir Condition="'$(TargetFramework)' == 'hk1578'">$(GameBaseDir)/Hollow Knight-1.5.78.11833</HkGameDir>
     <HkGameDir Condition="'$(TargetFramework)' == 'hk1512620'">$(GameBaseDir)/Hollow Knight</HkGameDir>
 
     <!-- Relative path to the mods folder. This is likely the same for all installations. -->

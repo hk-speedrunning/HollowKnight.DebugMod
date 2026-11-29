@@ -6,7 +6,7 @@
     <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
-    <TargetFrameworks>hk1512620</TargetFrameworks>
+    <TargetFrameworks>hk1512620;hk1578</TargetFrameworks>
     <LangVersion>latest</LangVersion>
     <EnableNETAnalyzers>True</EnableNETAnalyzers>
     <AnalysisMode>recommended</AnalysisMode>
@@ -36,6 +36,10 @@
     
   </PropertyGroup>
 
+
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <Reference Include="System.IO.Compression" />
+  </ItemGroup>
 
   <ItemGroup>
     <None Remove="Images\**\*.png" />
