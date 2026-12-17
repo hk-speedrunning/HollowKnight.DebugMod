@@ -4,6 +4,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
 
 namespace DebugMod.UI.CommandPalette;
 
@@ -33,16 +34,28 @@ public static class CommandPaletteCommands
 
     private static readonly string[] sceneBlacklist = [];
 
+#if HK1578_OR_OLDER
+    private static readonly Lazy<Dictionary<string, List<string>>> transitionGates =
+        new(() => JsonUtil.Deserialize<Dictionary<string, List<string>>>("DebugMod.Resources.transition_gates.jsonc"));
+#endif
+
     private static IEnumerable<CommandPaletteItem> TeleportPoints()
     {
+#if HK1578_OR_OLDER
+        Dictionary<string, List<string>> gatesByScene = transitionGates.Value
+            .Where(kv => Application.CanStreamedLevelBeLoaded(kv.Key))
+            .ToDictionary(kv => kv.Key, kv => kv.Value);
+#else
         Dictionary<string, SceneTeleportMap.SceneInfo> teleportMap = SceneTeleportMap.GetTeleportMap();
         if (teleportMap == null) yield break;
+        Dictionary<string, List<string>> gatesByScene = teleportMap.ToDictionary(kv => kv.Key, kv => kv.Value.TransitionGates);
+#endif
 
-        HashSet<string> uncategorizedScenes = [..teleportMap.Keys];
+        HashSet<string> uncategorizedScenes = [..gatesByScene.Keys];
 
         foreach ((string area, List<string> scenes) in scenesByArea.Value)
         {
-            List<string> toAdd = [.. scenes.Where(teleportMap.ContainsKey)];
+            List<string> toAdd = [.. scenes.Where(gatesByScene.ContainsKey)];
             if (toAdd.Count == 0) continue;
             
             foreach (string scene in toAdd)
@@ -51,17 +64,17 @@ public static class CommandPaletteCommands
                 uncategorizedScenes.Remove(scene);
             }
             
-            yield return new CommandPaletteItem.SubmenuItem(area, () => scenes.Select(scene =>
+            yield return new CommandPaletteItem.SubmenuItem(area, () => toAdd.Select<string, CommandPaletteItem>(scene =>
                 new CommandPaletteItem.SubmenuItem(
                     scene,
-                    () => teleportMap[scene].TransitionGates.OrderBy(g => g).Select(gate =>
+                    () => gatesByScene[scene].OrderBy(g => g).Select<string, CommandPaletteItem>(gate =>
                         new CommandPaletteItem.ActionItem(gate, () => GameManager.instance.StartCoroutine(Teleport(scene, gate)))),
                     searchChildren: false
                 )));
         }
         
         foreach (string scene in sceneBlacklist) uncategorizedScenes.Remove(scene);
-        uncategorizedScenes.RemoveWhere(scene => teleportMap[scene].TransitionGates.Count == 0);
+        uncategorizedScenes.RemoveWhere(scene => gatesByScene[scene].Count == 0);
         
         // When a DLC releases, accept any scenes we don't yet know about to remain searchable
         if (uncategorizedScenes.Count > 0)
@@ -70,10 +83,10 @@ public static class CommandPaletteCommands
             
             DebugMod.LogDebug($"Uncategorized scenes found: [{string.Join(", ", uncategorizedScenes)}]"); 
             
-            yield return new CommandPaletteItem.SubmenuItem("Uncategorized", () => uncategorizedScenes.Select(scene =>
+            yield return new CommandPaletteItem.SubmenuItem("Uncategorized", () => uncategorizedScenes.Select<string, CommandPaletteItem>(scene =>
                 new CommandPaletteItem.SubmenuItem(
                     scene,
-                    () => teleportMap[scene].TransitionGates.OrderBy(g => g).Select(gate =>
+                    () => gatesByScene[scene].OrderBy(g => g).Select<string, CommandPaletteItem>(gate =>
                         new CommandPaletteItem.ActionItem(gate, () => GameManager.instance.StartCoroutine(Teleport(scene, gate)))),
                     searchChildren: false
             )));
