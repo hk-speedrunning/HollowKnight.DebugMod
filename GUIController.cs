@@ -24,7 +24,6 @@ public class GUIController : MonoBehaviour
     internal static readonly HitboxViewer hitboxes = new();
     private Size resolution;
     internal LanguageCode language;
-    private bool benchwarpShifted;
 
     private float? lastRescale;
     private const float RebuildDelay = 0.1f;
@@ -96,7 +95,6 @@ public class GUIController : MonoBehaviour
             CommandPaletteController.Unload();
             resolution = new Size(Screen.width, Screen.height);
             language = GetLanguage();
-            benchwarpShifted = false;
 
             if (canvas)
             {
@@ -153,7 +151,7 @@ public class GUIController : MonoBehaviour
         }
         else
         {
-            return Language.CurrentLanguage();
+            return TeamCherry.Localization.Language.CurrentLanguage();
         }
     }
 
@@ -174,30 +172,6 @@ public class GUIController : MonoBehaviour
             DebugMod.LogDebug($"Resize complete, rebuilding for new resolution ({Screen.width}, {Screen.height})");
             lastRescale = null;
             BuildMenus();
-        }
-
-        // Move out of the way of benchwarp if it's installed
-        if (InteropHelper.IsModInstalled(InteropHelper.BenchwarpModId))
-        {
-            // Could also check if the benchwarp GUI object is active, but there is no easy and fast way to find the object
-            bool benchwarpActive = GameManager.instance.IsGamePaused() && !GameManager.instance.IsNonGameplayScene();
-
-            if (benchwarpActive != benchwarpShifted)
-            {
-                benchwarpShifted = benchwarpActive;
-                int shiftDistance = UICommon.ScaleHeight(50);
-
-                if (benchwarpShifted)
-                {
-                    MainPanel.Instance.LayoutTabsSide(shiftDistance);
-                    SaveStatesPanel.Instance.LocalPosition += new Vector2(0f, shiftDistance);
-                }
-                else
-                {
-                    MainPanel.Instance.LayoutTabsNormal();
-                    SaveStatesPanel.Instance.LocalPosition -= new Vector2(0f, shiftDistance);
-                }
-            }
         }
 
         if (ForceHideUI())
@@ -246,35 +220,15 @@ public class GUIController : MonoBehaviour
 
         KeybindManager.HandleKeybinds(textInputActive: CanvasTextField.AnyFieldFocused || CommandPaletteController.IsOpen);
 
-        if (DebugMod.infiniteSilk
-            && PlayerData.instance.silk < PlayerData.instance.silkMax
+        if (DebugMod.infiniteSoul
+            && PlayerData.instance.MPCharge < PlayerData.instance.maxMP
             && PlayerData.instance.health > 0
             && HeroController.instance != null
             && !HeroController.instance.cState.dead
             && GameManager.instance.IsGameplayScene())
         {
-            PlayerData.instance.silk = PlayerData.instance.silkMax;
-            HeroController.instance.AddSilk(1, false);
-        }
-
-        if (DebugMod.infiniteTools && ToolItemManager.Instance && ToolItemManager.Instance.toolItems)
-        {
-            foreach (ToolItem tool in ToolItemManager.Instance.toolItems)
-            {
-                if (tool)
-                {
-                    ToolItemsData.Data data = tool.SavedData;
-                    int oldAmount = data.AmountLeft;
-                    data.AmountLeft = ToolItemManager.GetToolStorageAmount(tool);
-                    tool.SavedData = data;
-
-                    AttackToolBinding? binding = ToolItemManager.GetAttackToolBinding(tool);
-                    if (binding.HasValue && oldAmount != data.AmountLeft)
-                    {
-                        ToolItemManager.ReportBoundAttackToolUpdated(binding.Value);
-                    }
-                }
-            }
+            PlayerData.instance.MPCharge = PlayerData.instance.maxMP;
+            HeroController.instance.AddMPCharge(1);
         }
 
         if (DebugMod.Invincible && PlayerData.instance != null)
@@ -288,22 +242,22 @@ public class GUIController : MonoBehaviour
             float baseSpeed = KeybindManager.IsHeld("CHEATS_NOCLIPSPEEDINCREASE") ? 40f : 20f;
             float distance = baseSpeed * DebugMod.settings.NoClipSpeedModifier * Time.deltaTime;
 
-            if (DebugMod.IH.inputActions.Left.IsPressed)
+            if (DebugMod.IH.inputActions.left.IsPressed)
             {
                 offset += Vector3.left * distance;
             }
 
-            if (DebugMod.IH.inputActions.Right.IsPressed)
+            if (DebugMod.IH.inputActions.right.IsPressed)
             {
                 offset += Vector3.right * distance;
             }
 
-            if (DebugMod.IH.inputActions.Up.IsPressed)
+            if (DebugMod.IH.inputActions.up.IsPressed)
             {
                 offset += Vector3.up * distance;
             }
 
-            if (DebugMod.IH.inputActions.Down.IsPressed)
+            if (DebugMod.IH.inputActions.down.IsPressed)
             {
                 offset += Vector3.down * distance;
             }
@@ -320,18 +274,11 @@ public class GUIController : MonoBehaviour
                 DebugMod.noclipPos = DebugMod.RefKnight.transform.position;
                 DebugMod.RefKnight.GetComponent<Rigidbody2D>().constraints &= ~RigidbodyConstraints2D.FreezePosition;
             }
-
-            // Noclip causes issues with water (OnTriggerExit2D gets skipped, causing you to swim in air and other weirdness)
-            SurfaceWaterRegion insideRegion = HeroController.instance.GetComponent<HeroWaterController>().SafeInsideRegion;
-            if (insideRegion)
-            {
-                insideRegion.OnTriggerExit2D(HeroController.instance.GetComponent<BoxCollider2D>());
-            }
         }
 
         if (DebugMod.heroColliderDisabled)
         {
-            HeroBox.Inactive = true;
+            HeroBox.inactive = true;
         }
 
         if (DebugMod.cameraFollow)

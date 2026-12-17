@@ -1,29 +1,27 @@
-﻿using BepInEx;
-using BepInEx.Bootstrap;
+﻿using Modding;
 using System;
 
 namespace DebugMod.Helpers;
 
 internal static class InteropHelper
 {
-    internal static string BenchwarpModId = "io.github.homothetyhk.benchwarp";
     internal static string I18NModId = "org.silksong-modding.i18n";
 
-    internal static BaseUnityPlugin GetPlugin(string id)
+    internal static IMod GetPlugin(string id)
     {
-        return Chainloader.PluginInfos[id].Instance;
+        return ModHooks.GetMod(id);
     }
 
     internal static bool IsModInstalled(string id)
     {
-        return Chainloader.PluginInfos.ContainsKey(id);
+        return ModHooks.GetMod(id) != null;
     }
 
     internal static bool IsModInstalled(string id, Version minVersion)
     {
-        if (Chainloader.PluginInfos.TryGetValue(id, out PluginInfo info))
+        if (ModHooks.GetMod(id) is IMod mod)
         {
-            return info.Metadata.Version >= minVersion;
+            return new Version(mod.GetVersion()) >= minVersion;
         }
 
         return false;

@@ -29,11 +29,11 @@ public static partial class BindableFunctions
         DebugMod.LogConsole("Infinite Jump set to " + PlayerData.instance.infiniteAirJump.ToString().ToUpper());
     }
 
-    [BindableMethod(name = "CHEATS_INFINITESILK", category = "CATEGORY_CHEATS")]
-    public static void ToggleInfiniteSilk()
+    [BindableMethod(name = "CHEATS_INFINITESOUL", category = "CATEGORY_CHEATS")]
+    public static void ToggleInfiniteSoul()
     {
-        DebugMod.infiniteSilk = !DebugMod.infiniteSilk;
-        DebugMod.LogConsole("Infinite Silk set to " + DebugMod.infiniteSilk.ToString().ToUpper());
+        DebugMod.infiniteSoul = !DebugMod.infiniteSoul;
+        DebugMod.LogConsole("Infinite Soul set to " + DebugMod.infiniteSoul.ToString().ToUpper());
     }
 
     [BindableMethod(name = "CHEATS_INFINITEHP", category = "CATEGORY_CHEATS")]
@@ -41,13 +41,6 @@ public static partial class BindableFunctions
     {
         DebugMod.infiniteHP = !DebugMod.infiniteHP;
         DebugMod.LogConsole("Infinite HP set to " + DebugMod.infiniteHP.ToString().ToUpper());
-    }
-
-    [BindableMethod(name = "CHEATS_INFINITETOOLS", category = "CATEGORY_CHEATS")]
-    public static void ToggleInfiniteTools()
-    {
-        DebugMod.infiniteTools = !DebugMod.infiniteTools;
-        DebugMod.LogConsole("Infinite Tools set to " + DebugMod.infiniteTools.ToString().ToUpper());
     }
 
     [BindableMethod(name = "CHEATS_INVINCIBILITY", category = "CATEGORY_CHEATS")]
@@ -88,7 +81,7 @@ public static partial class BindableFunctions
         {
             DebugMod.heroColliderDisabled = false;
             DebugMod.RefHeroCollider.enabled = true;
-            HeroBox.Inactive = false;
+            HeroBox.inactive = false;
             DebugMod.LogConsole("Enabled hero collider" + (DebugMod.noclip ? " and disabled noclip" : ""));
             DebugMod.noclip = false;
             DebugMod.RefKnight.GetComponent<Rigidbody2D>().constraints &= ~RigidbodyConstraints2D.FreezePosition;
@@ -97,7 +90,7 @@ public static partial class BindableFunctions
         {
             DebugMod.heroColliderDisabled = true;
             DebugMod.RefHeroCollider.enabled = false;
-            HeroBox.Inactive = true;
+            HeroBox.inactive = true;
             DebugMod.LogConsole("Disabled hero collider" + (DebugMod.noclip ? "" : " and enabled noclip"));
             DebugMod.noclip = true;
             DebugMod.noclipPos = DebugMod.RefKnight.transform.position;
