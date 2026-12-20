@@ -7,189 +7,228 @@ public static partial class BindableFunctions
     [BindableMethod(name = "SKILLS_GIVEALLSKILLS", category = "CATEGORY_SKILLS")]
     public static void GiveAllSkills()
     {
-        PlayerData.instance.hasDash = true;
-        PlayerData.instance.hasBrolly = true;
-        PlayerData.instance.hasWalljump = true;
-        PlayerData.instance.hasHarpoonDash = true;
-        PlayerData.instance.hasDoubleJump = true;
-        PlayerData.instance.hasSuperJump = true;
+        PlayerData.instance.SetBool(nameof(PlayerData.hasDash), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.canDash), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.hasWalljump), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.canWallJump), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.hasSuperDash), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.canSuperDash), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.hasDoubleJump), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.hasAcidArmour), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.hasShadowDash), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.canShadowDash), true);
 
-        PlayerData.instance.hasNeedolin = true;
-        PlayerData.instance.UnlockedFastTravelTeleport = true;
-        PlayerData.instance.hasNeedolinMemoryPowerup = true;
+        PlayerData.instance.SetBool(nameof(PlayerData.hasDreamNail), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.hasDreamGate), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.dreamNailUpgraded), true);
 
-        PlayerData.instance.hasChargeSlash = true;
+        PlayerData.instance.SetBool(nameof(PlayerData.hasCyclone), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.hasUpwardSlash), true);
+        PlayerData.instance.SetBool(nameof(PlayerData.hasDashSlash), true);
+        UpdateNailArts();
 
-        PlayerData.instance.nailUpgrades = 4;
-        PlayerData.instance.silkRegenMax = 3;
-        PlayerData.instance.ToolKitUpgrades = 4;
-        PlayerData.instance.ToolPouchUpgrades = 4;
+        PlayerData.instance.SetInt(nameof(PlayerData.fireballLevel), 2);
+        PlayerData.instance.SetInt(nameof(PlayerData.quakeLevel), 2);
+        PlayerData.instance.SetInt(nameof(PlayerData.screamLevel), 2);
+        PlayerData.instance.SetBool(nameof(PlayerData.hasSpell), true);
+
+        PlayerData.instance.SetInt(nameof(PlayerData.nailSmithUpgrades), 4);
+        PlayerData.instance.SetInt(nameof(PlayerData.nailDamage), 21);
         DebugMod.extraNailDamage = 0;
+        PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
 
         DebugMod.LogConsole("Giving player all skills and upgrades");
     }
 
-    [BindableMethod(name = "SKILLS_TOGGLESWIFTSTEP", category = "CATEGORY_SKILLS")]
-    public static void ToggleSwiftStep()
+    [BindableMethod(name = "SKILLS_TOGGLECLOAK", category = "CATEGORY_SKILLS")]
+    public static void ToggleCloak()
     {
         if (!PlayerData.instance.hasDash)
         {
-            PlayerData.instance.hasDash = true;
-            DebugMod.LogConsole("Giving player Swift Step");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDash), true);
+            PlayerData.instance.SetBool(nameof(PlayerData.canDash), true);
+            DebugMod.LogConsole("Giving player Mothwing Cloak");
+        }
+        else if (!PlayerData.instance.hasShadowDash)
+        {
+            PlayerData.instance.SetBool(nameof(PlayerData.hasShadowDash), true);
+            PlayerData.instance.SetBool(nameof(PlayerData.canShadowDash), true);
+            DebugMod.LogConsole("Giving player Shade Cloak");
         }
         else
         {
-            PlayerData.instance.hasDash = false;
-            DebugMod.LogConsole("Taking away Swift Step");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDash), false);
+            PlayerData.instance.SetBool(nameof(PlayerData.canDash), false);
+            PlayerData.instance.SetBool(nameof(PlayerData.hasShadowDash), false);
+            PlayerData.instance.SetBool(nameof(PlayerData.canShadowDash), false);
+            DebugMod.LogConsole("Taking away Cloaks");
         }
     }
 
-    [BindableMethod(name = "SKILLS_TOGGLEDRIFTERSCLOAK", category = "CATEGORY_SKILLS")]
-    public static void ToggleDriftersCloak()
-    {
-        if (!PlayerData.instance.hasBrolly)
-        {
-            PlayerData.instance.hasBrolly = true;
-            DebugMod.LogConsole("Giving player Drifter's Cloak");
-        }
-        else
-        {
-            PlayerData.instance.hasBrolly = false;
-            DebugMod.LogConsole("Taking away Drifter's Cloak");
-        }
-    }
-
-    [BindableMethod(name = "SKILLS_TOGGLECLINGGRIP", category = "CATEGORY_SKILLS")]
-    public static void ToggleClingGrip()
+    [BindableMethod(name = "SKILLS_TOGGLEMANTISCLAW", category = "CATEGORY_SKILLS")]
+    public static void ToggleMantisClaw()
     {
         if (!PlayerData.instance.hasWalljump)
         {
-            PlayerData.instance.hasWalljump = true;
-            DebugMod.LogConsole("Giving player Cling Grip");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasWalljump), true);
+            PlayerData.instance.SetBool(nameof(PlayerData.canWallJump), true);
+            DebugMod.LogConsole("Giving player Mantis Claw");
         }
         else
         {
-            PlayerData.instance.hasWalljump = false;
-            DebugMod.LogConsole("Taking away Cling Grip");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasWalljump), false);
+            PlayerData.instance.SetBool(nameof(PlayerData.canWallJump), false);
+            DebugMod.LogConsole("Taking away Mantis Claw");
         }
     }
 
-    [BindableMethod(name = "SKILLS_TOGGLENEEDOLIN", category = "CATEGORY_SKILLS")]
-    public static void ToggleNeedolin()
+    [BindableMethod(name = "SKILLS_TOGGLECRYSTALHEART", category = "CATEGORY_SKILLS")]
+    public static void ToggleCrystalHeart()
     {
-        if (!PlayerData.instance.hasNeedolin)
+        if (!PlayerData.instance.hasSuperDash)
         {
-            PlayerData.instance.hasNeedolin = true;
-            DebugMod.LogConsole("Giving player Needolin");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasSuperDash), true);
+            PlayerData.instance.SetBool(nameof(PlayerData.canSuperDash), true);
+            DebugMod.LogConsole("Giving player Crystal Heart");
         }
         else
         {
-            PlayerData.instance.hasNeedolin = false;
-            PlayerData.instance.UnlockedFastTravelTeleport = false;
-            PlayerData.instance.hasNeedolinMemoryPowerup = false;
-            DebugMod.LogConsole("Taking away Needolin and any upgrades");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasSuperDash), false);
+            PlayerData.instance.SetBool(nameof(PlayerData.canSuperDash), false);
+            DebugMod.LogConsole("Taking away Crystal Heart");
         }
     }
 
-    [BindableMethod(name = "SKILLS_TOGGLECLAWLINE", category = "CATEGORY_SKILLS")]
-    public static void ToggleClawline()
-    {
-        if (!PlayerData.instance.hasHarpoonDash)
-        {
-            PlayerData.instance.hasHarpoonDash = true;
-            DebugMod.LogConsole("Giving player Clawline");
-        }
-        else
-        {
-            PlayerData.instance.hasHarpoonDash = false;
-            DebugMod.LogConsole("Taking away Clawline");
-        }
-    }
-
-    [BindableMethod(name = "SKILLS_TOGGLEFAYDOWNCLOAK", category = "CATEGORY_SKILLS")]
-    public static void ToggleFaydownCloak()
+    [BindableMethod(name = "SKILLS_TOGGLEMONARCHWINGS", category = "CATEGORY_SKILLS")]
+    public static void ToggleMonarchWings()
     {
         if (!PlayerData.instance.hasDoubleJump)
         {
-            PlayerData.instance.hasDoubleJump = true;
-            DebugMod.LogConsole("Giving player Faydown Cloak");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDoubleJump), true);
+            DebugMod.LogConsole("Giving player Monarch Wings");
         }
         else
         {
-            PlayerData.instance.hasDoubleJump = false;
-            DebugMod.LogConsole("Taking away Faydown Cloak");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDoubleJump), false);
+            DebugMod.LogConsole("Taking away Monarch Wings");
         }
     }
 
-    [BindableMethod(name = "SKILLS_TOGGLESILKSOAR", category = "CATEGORY_SKILLS")]
-    public static void ToggleSilkSoar()
+    [BindableMethod(name = "SKILLS_TOGGLEISMASTEAR", category = "CATEGORY_SKILLS")]
+    public static void ToggleIsmasTear()
     {
-        if (!PlayerData.instance.hasSuperJump)
+        if (!PlayerData.instance.hasAcidArmour)
         {
-            PlayerData.instance.hasSuperJump = true;
-            DebugMod.LogConsole("Giving player Silk Soar");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasAcidArmour), true);
+            DebugMod.LogConsole("Giving player Isma's Tear");
         }
         else
         {
-            PlayerData.instance.hasSuperJump = false;
-            DebugMod.LogConsole("Taking away Silk Soar");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasAcidArmour), false);
+            DebugMod.LogConsole("Taking away Isma's Tear");
         }
     }
 
-    [BindableMethod(name = "SKILLS_TOGGLEBEASTLINGCALL", category = "CATEGORY_SKILLS")]
-    public static void ToggleBeastlingCall()
+    [BindableMethod(name = "SKILLS_TOGGLEDREAMNAIL", category = "CATEGORY_SKILLS")]
+    public static void ToggleDreamNail()
     {
-        if (!PlayerData.instance.hasNeedolin && !PlayerData.instance.UnlockedFastTravelTeleport)
+        if (!PlayerData.instance.hasDreamNail)
         {
-            PlayerData.instance.hasNeedolin = true;
-            PlayerData.instance.UnlockedFastTravelTeleport = true;
-            DebugMod.LogConsole("Giving player Needolin with Beastling Call");
-        }
-        else if (PlayerData.instance.hasNeedolin && !PlayerData.instance.UnlockedFastTravelTeleport)
-        {
-            PlayerData.instance.UnlockedFastTravelTeleport = true;
-            DebugMod.LogConsole("Giving player Beastling Call");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDreamNail), true);
+            DebugMod.LogConsole("Giving player Dream Nail");
         }
         else
         {
-            PlayerData.instance.UnlockedFastTravelTeleport = false;
-            DebugMod.LogConsole("Taking away Beastling Call");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDreamNail), false);
+            DebugMod.LogConsole("Taking away Dream Nail");
         }
     }
 
-    [BindableMethod(name = "SKILLS_TOGGLEELEGYOFTHEDEEP", category = "CATEGORY_SKILLS")]
-    public static void ToggleElegyOfTheDeep()
+    [BindableMethod(name = "SKILLS_TOGGLEDREAMGATE", category = "CATEGORY_SKILLS")]
+    public static void ToggleDreamGate()
     {
-        if (!PlayerData.instance.hasNeedolin && !PlayerData.instance.hasNeedolinMemoryPowerup)
+        if (!PlayerData.instance.hasDreamGate)
         {
-            PlayerData.instance.hasNeedolin = true;
-            PlayerData.instance.hasNeedolinMemoryPowerup = true;
-            DebugMod.LogConsole("Giving player Needolin with Elegy of the Deep");
-        }
-        else if (PlayerData.instance.hasNeedolin && !PlayerData.instance.hasNeedolinMemoryPowerup)
-        {
-            PlayerData.instance.hasNeedolinMemoryPowerup = true;
-            DebugMod.LogConsole("Giving player Elegy of the Deep");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDreamGate), true);
+            DebugMod.LogConsole("Giving player Dream Gate");
         }
         else
         {
-            PlayerData.instance.hasNeedolinMemoryPowerup = false;
-            DebugMod.LogConsole("Taking away Elegy of the Deep");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDreamGate), false);
+            DebugMod.LogConsole("Taking away Dream Gate");
         }
     }
 
-    [BindableMethod(name = "SKILLS_TOGGLENEEDLESTRIKE", category = "CATEGORY_SKILLS")]
-    public static void ToggleNeedleStrike()
+    [BindableMethod(name = "SKILLS_TOGGLEAWOKENDREAMNAIL", category = "CATEGORY_SKILLS")]
+    public static void ToggleAwokenDreamNail()
     {
-        if (!PlayerData.instance.hasChargeSlash)
+        if (!PlayerData.instance.dreamNailUpgraded)
         {
-            PlayerData.instance.hasChargeSlash = true;
-            DebugMod.LogConsole("Giving player Needle Strike");
+            PlayerData.instance.SetBool(nameof(PlayerData.dreamNailUpgraded), true);
+            DebugMod.LogConsole("Giving player Awoken Dream Nail");
         }
         else
         {
-            PlayerData.instance.hasChargeSlash = false;
-            DebugMod.LogConsole("Taking away Needle Strike");
+            PlayerData.instance.SetBool(nameof(PlayerData.dreamNailUpgraded), false);
+            DebugMod.LogConsole("Taking away Awoken Dream Nail");
         }
+    }
+
+    [BindableMethod(name = "SKILLS_TOGGLECYCLONESLASH", category = "CATEGORY_SKILLS")]
+    public static void ToggleCycloneSlash()
+    {
+        if (!PlayerData.instance.hasCyclone)
+        {
+            PlayerData.instance.SetBool(nameof(PlayerData.hasCyclone), true);
+            UpdateNailArts();
+            DebugMod.LogConsole("Giving player Cyclone Slash");
+        }
+        else
+        {
+            PlayerData.instance.SetBool(nameof(PlayerData.hasCyclone), false);
+            UpdateNailArts();
+            DebugMod.LogConsole("Taking away Cyclone Slash");
+        }
+    }
+
+    [BindableMethod(name = "SKILLS_TOGGLEDASHSLASH", category = "CATEGORY_SKILLS")]
+    public static void ToggleDashSlash()
+    {
+        if (!PlayerData.instance.hasUpwardSlash)
+        {
+            PlayerData.instance.SetBool(nameof(PlayerData.hasUpwardSlash), true);
+            UpdateNailArts();
+            DebugMod.LogConsole("Giving player Dash Slash");
+        }
+        else
+        {
+            PlayerData.instance.SetBool(nameof(PlayerData.hasUpwardSlash), false);
+            UpdateNailArts();
+            DebugMod.LogConsole("Taking away Dash Slash");
+        }
+    }
+
+    [BindableMethod(name = "SKILLS_TOGGLEGREATSLASH", category = "CATEGORY_SKILLS")]
+    public static void ToggleGreatSlash()
+    {
+        if (!PlayerData.instance.hasDashSlash)
+        {
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDashSlash), true);
+            UpdateNailArts();
+            DebugMod.LogConsole("Giving player Great Slash");
+        }
+        else
+        {
+            PlayerData.instance.SetBool(nameof(PlayerData.hasDashSlash), false);
+            UpdateNailArts();
+            DebugMod.LogConsole("Taking away Great Slash");
+        }
+    }
+
+    private static void UpdateNailArts()
+    {
+        PlayerData pd = PlayerData.instance;
+        pd.SetBool(nameof(PlayerData.hasNailArt), pd.hasCyclone || pd.hasUpwardSlash || pd.hasDashSlash);
+        pd.SetBool(nameof(PlayerData.hasAllNailArts), pd.hasCyclone && pd.hasUpwardSlash && pd.hasDashSlash);
     }
 }

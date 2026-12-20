@@ -1,5 +1,4 @@
 ﻿using DebugMod.Keybinds;
-using DebugMod.Patches;
 using DebugMod.UI.Canvas;
 using DebugMod.UI.Dialogs;
 using System;
@@ -133,7 +132,7 @@ public static class UICommon
                 case "TrajanPro-Regular":
                     trajanNormal = f;
                     break;
-                case "ARIAL":
+                case "LegacyRuntime":
                     arial = f;
                     break;
             }
@@ -171,7 +170,5 @@ public static class UICommon
                 }
             }
         }
-
-        BasePatches.OnResourcesLoaded();
     }
 }

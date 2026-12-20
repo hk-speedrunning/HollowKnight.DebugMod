@@ -52,12 +52,12 @@ public static partial class BindableFunctions
         if (!component.previewEnabled)
         {
             component.previewEnabled = true;
-            DebugMod.LogConsole("Enabled cocoon spawn point preview");
+            DebugMod.LogConsole("Enabled shade spawn point preview");
         }
         else
         {
             component.previewEnabled = false;
-            DebugMod.LogConsole("Disabled cocoon spawn point preview");
+            DebugMod.LogConsole("Disabled shade spawn point preview");
         }
     }
 
@@ -95,15 +95,15 @@ public static partial class BindableFunctions
     [BindableMethod(name = "VISUAL_TOGGLEHUD", category = "CATEGORY_VISUAL")]
     public static void ToggleHUD()
     {
-        if (GameCameras.instance.hudCanvasSlideOut.gameObject.activeInHierarchy)
+        if (GameCameras.instance.hudCanvas.activeInHierarchy)
         {
-            GameCameras.instance.hudCanvasSlideOut.gameObject.SetActive(false);
+            GameCameras.instance.hudCanvas.SetActive(false);
             DebugMod.LogConsole("Disabling HUD");
         }
         else
         {
-            GameCameras.instance.hudCanvasSlideOut.gameObject.SetActive(true);
-            HudHelper.RefreshSpool();
+            GameCameras.instance.hudCanvas.SetActive(true);
+            HudHelper.RefreshVessels();
             DebugMod.LogConsole("Enabling HUD");
         }
     }
