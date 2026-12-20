@@ -17,6 +17,9 @@ public static partial class BasePatches
         ModHooks.TakeHealthHook += OnTakeHealth;
         ModHooks.GetPlayerIntHook += OnGetPlayerInt;
         ModHooks.ColliderCreateHook += OnColliderCreate;
+#if HK1578_OR_OLDER
+        ModHooks.CursorHook += OnCursor;
+#endif
     }
 
     internal static void RemoveHooks()
@@ -29,6 +32,9 @@ public static partial class BasePatches
         ModHooks.TakeHealthHook -= OnTakeHealth;
         ModHooks.GetPlayerIntHook -= OnGetPlayerInt;
         ModHooks.ColliderCreateHook -= OnColliderCreate;
+#if HK1578_OR_OLDER
+        ModHooks.CursorHook -= OnCursor;
+#endif
     }
 
     private static void OnAfterSavegameLoad(SaveGameData saveGameData)
