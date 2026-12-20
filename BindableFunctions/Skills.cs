@@ -40,8 +40,8 @@ public static partial class BindableFunctions
         DebugMod.LogConsole("Giving player all skills and upgrades");
     }
 
-    [BindableMethod(name = "SKILLS_TOGGLEMOTHWINGCLOAK", category = "CATEGORY_SKILLS")]
-    public static void ToggleMothwingCloak()
+    [BindableMethod(name = "SKILLS_TOGGLECLOAK", category = "CATEGORY_SKILLS")]
+    public static void ToggleCloak()
     {
         if (!PlayerData.instance.hasDash)
         {
@@ -49,11 +49,19 @@ public static partial class BindableFunctions
             PlayerData.instance.SetBool(nameof(PlayerData.canDash), true);
             DebugMod.LogConsole("Giving player Mothwing Cloak");
         }
+        else if (!PlayerData.instance.hasShadowDash)
+        {
+            PlayerData.instance.SetBool(nameof(PlayerData.hasShadowDash), true);
+            PlayerData.instance.SetBool(nameof(PlayerData.canShadowDash), true);
+            DebugMod.LogConsole("Giving player Shade Cloak");
+        }
         else
         {
             PlayerData.instance.SetBool(nameof(PlayerData.hasDash), false);
             PlayerData.instance.SetBool(nameof(PlayerData.canDash), false);
-            DebugMod.LogConsole("Taking away Mothwing Cloak");
+            PlayerData.instance.SetBool(nameof(PlayerData.hasShadowDash), false);
+            PlayerData.instance.SetBool(nameof(PlayerData.canShadowDash), false);
+            DebugMod.LogConsole("Taking away Cloaks");
         }
     }
 
@@ -118,23 +126,6 @@ public static partial class BindableFunctions
         {
             PlayerData.instance.SetBool(nameof(PlayerData.hasAcidArmour), false);
             DebugMod.LogConsole("Taking away Isma's Tear");
-        }
-    }
-
-    [BindableMethod(name = "SKILLS_TOGGLESHADECLOAK", category = "CATEGORY_SKILLS")]
-    public static void ToggleShadeCloak()
-    {
-        if (!PlayerData.instance.hasShadowDash)
-        {
-            PlayerData.instance.SetBool(nameof(PlayerData.hasShadowDash), true);
-            PlayerData.instance.SetBool(nameof(PlayerData.canShadowDash), true);
-            DebugMod.LogConsole("Giving player Shade Cloak");
-        }
-        else
-        {
-            PlayerData.instance.SetBool(nameof(PlayerData.hasShadowDash), false);
-            PlayerData.instance.SetBool(nameof(PlayerData.canShadowDash), false);
-            DebugMod.LogConsole("Taking away Shade Cloak");
         }
     }
 

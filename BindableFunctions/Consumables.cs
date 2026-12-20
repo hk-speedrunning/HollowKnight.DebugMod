@@ -11,4 +11,10 @@ public static partial class BindableFunctions
         DebugMod.LogConsole("Giving player 1000 geo");
     }
 
+    [BindableMethod(name = "CONSUMABLES_GIVEESSENCE", category = "CATEGORY_CONSUMABLES")]
+    public static void GiveEssence()
+    {
+        PlayerData.instance.SetInt(nameof(PlayerData.dreamOrbs), PlayerData.instance.dreamOrbs + 100);
+        DebugMod.LogConsole("Giving player 100 essence");
+    }
 }

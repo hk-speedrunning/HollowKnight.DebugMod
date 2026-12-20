@@ -258,28 +258,75 @@ public class MainPanel : CanvasPanel
         AppendSectionHeader("CATEGORY_SKILLS");
         AppendRow(1);
         AppendBasicControl("SKILLS_ALLSKILLS", BindableFunctions.GiveAllSkills);
-        AppendTileRow(5);
-        AppendLabeledTile("SKILLS_MOTHWINGCLOAK", () => PlayerData.instance.hasDash, BindableFunctions.ToggleMothwingCloak, "MothwingCloak");
+        AppendTileRow(6);
+        CanvasPanel cloakTile = null;
+        cloakTile = AppendLabeledTile("SKILLS_MOTHWINGCLOAK", () =>
+        {
+            cloakTile.Get<CanvasImage>("Icon").SetImage(PlayerData.instance.hasShadowDash ? 
+                UICommon.images["ShadeCloak"]: UICommon.images["MothwingCloak"]);
+            return PlayerData.instance.hasDash || PlayerData.instance.hasShadowDash;
+        }, BindableFunctions.ToggleCloak, "MothwingCloak");
         AppendLabeledTile("SKILLS_MANTISCLAW", () => PlayerData.instance.hasWalljump, BindableFunctions.ToggleMantisClaw, "MantisClaw");
         AppendLabeledTile("SKILLS_CRYSTALHEART", () => PlayerData.instance.hasSuperDash, BindableFunctions.ToggleCrystalHeart, "CrystalHeart");
         AppendLabeledTile("SKILLS_MONARCHWINGS", () => PlayerData.instance.hasDoubleJump, BindableFunctions.ToggleMonarchWings, "MonarchWings");
         AppendLabeledTile("SKILLS_ISMASTEAR", () => PlayerData.instance.hasAcidArmour, BindableFunctions.ToggleIsmasTear, "IsmasTear");
-        AppendTileRow(5);
-        AppendLabeledTile("SKILLS_SHADECLOAK", () => PlayerData.instance.hasShadowDash, BindableFunctions.ToggleShadeCloak, "ShadeCloak");
-        AppendLabeledTile("SKILLS_DREAMNAIL", () => PlayerData.instance.hasDreamNail, BindableFunctions.ToggleDreamNail, "DreamNail1");
-        AppendLabeledTile("SKILLS_DREAMGATE", () => PlayerData.instance.hasDreamGate, BindableFunctions.ToggleDreamGate, "DreamGate");
-        AppendLabeledTile("SKILLS_AWOKENDREAMNAIL", () => PlayerData.instance.dreamNailUpgraded, BindableFunctions.ToggleAwokenDreamNail, "DreamNail2");
+        CanvasPanel dreamTile = null;
+        dreamTile = AppendLabeledTile("SKILLS_DREAMNAIL", () =>
+        {
+            var level = PlayerData.instance.hasDreamNail ? 
+                (PlayerData.instance.hasDreamGate ? (PlayerData.instance.dreamNailUpgraded ? 3 : 2) : 1) : 0;
+            dreamTile.Get<CanvasImage>("Icon").SetImage(level switch
+            {
+                2 => UICommon.images["DreamGate"],
+                3 => UICommon.images["DreamNail2"],
+                _ => UICommon.images["DreamNail1"]
+            });
+            return PlayerData.instance.hasDreamNail;
+        }, () =>
+        {
+            var level = PlayerData.instance.hasDreamNail ? 
+                (PlayerData.instance.hasDreamGate ? (PlayerData.instance.dreamNailUpgraded ? 3 : 2) : 1) : 0;
+            if (!PlayerData.instance.hasDreamNail)
+            {
+                PlayerData.instance.SetBool(nameof(PlayerData.hasDreamNail), true);
+            } else if (!PlayerData.instance.hasDreamGate)
+            {
+                PlayerData.instance.SetBool(nameof(PlayerData.hasDreamGate), true);
+            } else if (!PlayerData.instance.dreamNailUpgraded)
+            {
+                PlayerData.instance.SetBool(nameof(PlayerData.dreamNailUpgraded), true);
+            } else
+            {
+                PlayerData.instance.SetBool(nameof(PlayerData.hasDreamNail), false);
+                PlayerData.instance.SetBool(nameof(PlayerData.hasDreamGate), false);
+                PlayerData.instance.SetBool(nameof(PlayerData.dreamNailUpgraded), false);
+            }
+        });
+
+        void SpellTile(string name, string pdField, string iconName)
+        {
+            CanvasPanel tile = null;
+            tile = AppendLabeledTile(name, () =>
+            {
+                var level = PlayerData.instance.GetInt(pdField);
+                tile.Get<CanvasImage>("Icon").SetImage(level >= 2 ? UICommon.images[$"{iconName}_2"] : UICommon.images[$"{iconName}_1"]);
+                return level > 0;
+            }, () =>
+            {
+                var level = PlayerData.instance.GetInt(pdField) + 1;
+                if (level > 2) level = 0;
+                PlayerData.instance.SetInt(pdField, level);
+            });
+        }
+
+        AppendTileRow(6);
+
+        SpellTile("SKILLS_FIREBALL", nameof(PlayerData.fireballLevel), "Spell_Fireball");
+        SpellTile("SKILLS_QUAKE", nameof(PlayerData.quakeLevel), "Spell_Quake");
+        SpellTile("SKILLS_SCREAM", nameof(PlayerData.screamLevel), "Spell_Scream");
         AppendLabeledTile("SKILLS_CYCLONESLASH", () => PlayerData.instance.hasCyclone, BindableFunctions.ToggleCycloneSlash, "NailArt_CycloneSlash");
-        AppendTileRow(5);
         AppendLabeledTile("SKILLS_DASHSLASH", () => PlayerData.instance.hasUpwardSlash, BindableFunctions.ToggleDashSlash, "NailArt_DashSlash");
         AppendLabeledTile("SKILLS_GREATSLASH", () => PlayerData.instance.hasDashSlash, BindableFunctions.ToggleGreatSlash, "NailArt_GreatSlash");
-        AppendTileRow(3);
-        AppendSpellTile("SKILLS_FIREBALL", "Spell_Fireball", () => PlayerData.instance.fireballLevel,
-            value => PlayerData.instance.SetInt(nameof(PlayerData.fireballLevel), value));
-        AppendSpellTile("SKILLS_QUAKE", "Spell_Quake", () => PlayerData.instance.quakeLevel,
-            value => PlayerData.instance.SetInt(nameof(PlayerData.quakeLevel), value));
-        AppendSpellTile("SKILLS_SCREAM", "Spell_Scream", () => PlayerData.instance.screamLevel,
-            value => PlayerData.instance.SetInt(nameof(PlayerData.screamLevel), value));
 
         AppendSectionHeader("CATEGORY_UPGRADES");
         AppendTileRow(2);
@@ -350,16 +397,15 @@ public class MainPanel : CanvasPanel
             }
         }
 
-        AppendIncrementTile("MASKSANDVESSELS_SOUL", () => (PlayerData.instance.MPCharge + PlayerData.instance.MPReserve) / 33, SetSoul,
-            image: "Inv_Soul", max: 6);
-
-        static void SetSoul(int value)
-        {
-            int soul = value * 33;
-            PlayerData.instance.MPCharge = Math.Min(soul, PlayerData.instance.maxMP);
-            PlayerData.instance.MPReserve = Math.Min(soul - PlayerData.instance.MPCharge, PlayerData.instance.MPReserveMax);
-            HudHelper.RefreshVessels();
-        }
+        AppendIncrementTile("MASKSANDVESSELS_SOUL", () => PlayerData.instance.MPCharge + PlayerData.instance.MPReserve, 
+            value =>
+            {
+                PlayerData.instance.MPCharge = Math.Min(value, PlayerData.instance.maxMP);
+                PlayerData.instance.MPReserve = Math.Min(value - PlayerData.instance.MPCharge, PlayerData.instance.MPReserveMax);
+                HudHelper.RefreshVessels();
+            },
+            image: "Inv_Soul", max: 200, step: 11
+        );
 
         AppendWideTile("MASKSANDVESSELS_LIFEBLOOD", BuildLifebloodTile, image: "Inv_Lifeblood");
 
@@ -431,28 +477,22 @@ public class MainPanel : CanvasPanel
         AppendBasicControl("WORLD_ALLMAPS", BindableFunctions.UnlockAllMaps);
         AppendBasicControl("WORLD_ALLFASTTRAVEL", BindableFunctions.UnlockAllFastTravel);
         AppendRow(1, 1);
-        AppendStagToggle("WORLD_DIRTMOUTHSTAG", nameof(PlayerData.openedTown));
-        AppendStagToggle("WORLD_CROSSROADSSTAG", nameof(PlayerData.openedCrossroads));
+        AppendPdToggleControl("WORLD_DIRTMOUTHSTAG", nameof(PlayerData.openedTown));
+        AppendPdToggleControl("WORLD_CROSSROADSSTAG", nameof(PlayerData.openedCrossroads));
         AppendRow(1, 1);
-        AppendStagToggle("WORLD_GREENPATHSTAG", nameof(PlayerData.openedGreenpath));
-        AppendStagToggle("WORLD_QUEENSSTATIONSTAG", nameof(PlayerData.openedFungalWastes));
+        AppendPdToggleControl("WORLD_GREENPATHSTAG", nameof(PlayerData.openedGreenpath));
+        AppendPdToggleControl("WORLD_QUEENSSTATIONSTAG", nameof(PlayerData.openedFungalWastes));
         AppendRow(1, 1);
-        AppendStagToggle("WORLD_QUEENSGARDENSSTAG", nameof(PlayerData.openedRoyalGardens));
-        AppendStagToggle("WORLD_CITYSTOREROOMSSTAG", nameof(PlayerData.openedRuins1));
+        AppendPdToggleControl("WORLD_QUEENSGARDENSSTAG", nameof(PlayerData.openedRoyalGardens));
+        AppendPdToggleControl("WORLD_CITYSTOREROOMSSTAG", nameof(PlayerData.openedRuins1));
         AppendRow(1, 1);
-        AppendStagToggle("WORLD_KINGSSTATIONSTAG", nameof(PlayerData.openedRuins2));
-        AppendStagToggle("WORLD_RESTINGGROUNDSSTAG", nameof(PlayerData.openedRestingGrounds));
+        AppendPdToggleControl("WORLD_KINGSSTATIONSTAG", nameof(PlayerData.openedRuins2));
+        AppendPdToggleControl("WORLD_RESTINGGROUNDSSTAG", nameof(PlayerData.openedRestingGrounds));
         AppendRow(1, 1);
-        AppendStagToggle("WORLD_DISTANTVILLAGESTAG", nameof(PlayerData.openedDeepnest));
-        AppendStagToggle("WORLD_HIDDENSTATIONSTAG", nameof(PlayerData.openedHiddenStation));
+        AppendPdToggleControl("WORLD_DISTANTVILLAGESTAG", nameof(PlayerData.openedDeepnest));
+        AppendPdToggleControl("WORLD_HIDDENSTATIONSTAG", nameof(PlayerData.openedHiddenStation));
         AppendRow(1, 1);
-        AppendStagToggle("WORLD_STAGNEST", nameof(PlayerData.openedStagNest));
-
-        void AppendStagToggle(string name, string boolName)
-        {
-            AppendToggleControl(name, () => PlayerData.instance.GetBool(boolName),
-                () => PlayerData.instance.SetBool(boolName, !PlayerData.instance.GetBool(boolName)));
-        }
+        AppendPdToggleControl("WORLD_STAGNEST", nameof(PlayerData.openedStagNest));
 
         AppendSectionHeader("CATEGORY_CONSUMABLES");
         AppendTileRow(2);
@@ -548,18 +588,6 @@ public class MainPanel : CanvasPanel
         {
             AppendLabeledTile(name, () => PlayerData.instance.GetBool(boolName),
                 () => PlayerData.instance.SetBool(boolName, !PlayerData.instance.GetBool(boolName)), image: image);
-        }
-
-        void AppendSpellTile(string name, string image, Func<int> getter, Action<int> setter)
-        {
-            CanvasPanel tile = AppendIncrementTile(name, getter, value => { setter(value); UpdateHasSpell(); }, $"{image}_1", max: 2);
-            tile.OnUpdate += () => tile.Get<CanvasImage>("Icon").SetImage(UICommon.images[$"{image}_{Math.Max(getter(), 1)}"]);
-        }
-
-        static void UpdateHasSpell()
-        {
-            PlayerData pd = PlayerData.instance;
-            pd.SetBool(nameof(PlayerData.hasSpell), pd.fireballLevel > 0 || pd.quakeLevel > 0 || pd.screamLevel > 0);
         }
     }
 
@@ -795,6 +823,12 @@ public class MainPanel : CanvasPanel
         {
             button.Toggled = getter();
         });
+    }
+
+    private CanvasPanel AppendPdToggleControl(string name, string boolName)
+    {
+        return AppendToggleControl(name, () => PlayerData.instance.GetBool(boolName),
+            () => PlayerData.instance.SetBool(boolName, !PlayerData.instance.GetBool(boolName)));
     }
 
     private CanvasPanel AppendHoldControl(string name, Func<bool> getter, Action<KeybindEvent> effect)
