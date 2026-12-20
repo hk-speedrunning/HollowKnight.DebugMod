@@ -1,10 +1,14 @@
 ﻿using DebugMod.Keybinds;
+using System;
+using JetBrains.Annotations;
 
 namespace DebugMod;
 
 public static partial class BindableFunctions
 {
+    [PublicAPI]
     public static event Action OnGiveAllCharms;
+    [PublicAPI]
     public static event Action OnRemoveAllCharms;
 
     [BindableMethod(name = "CHARMS_GIVEALLCHARMS", category = "CATEGORY_CHARMS")]
@@ -20,7 +24,7 @@ public static partial class BindableFunctions
         SetCharmState(36, RoyalCharmStateVoidHeart);
         SetCharmState(40, GrimmchildStateCarefreeMelody);
 
-        PlayerData.instance.SetBool(nameof(PlayerData.charmSlots), 11);  // TODO: version dependent
+        PlayerData.instance.SetInt(nameof(PlayerData.charmSlots), 11);  // TODO: version dependent
 
         PlayerData.instance.CountCharms();
         PlayerData.instance.SetBool(nameof(PlayerData.hasCharm), true);
@@ -48,7 +52,7 @@ public static partial class BindableFunctions
             }
         }
         pd.CountCharms();
-        pd.SetBool(nameof(PlayerData.hasCharm, pd.charmsOwned > 0));
+        pd.SetBool(nameof(PlayerData.hasCharm), pd.charmsOwned > 0);
     }
 
     private const int CharmStateBroken = 1;
@@ -96,12 +100,12 @@ public static partial class BindableFunctions
             case 36:
                 pd.SetInt(nameof(PlayerData.royalCharmState), state);
                 pd.SetInt(nameof(PlayerData.charmCost_36), state == RoyalCharmStateVoidHeart ? VoidHeartCost : KingsoulCost);
-                pd.SetInt(nameof(PlayerData.gotShadeCharm), state == RoyalCharmStateVoidHeart);
+                pd.SetBool(nameof(PlayerData.gotShadeCharm), state == RoyalCharmStateVoidHeart);
                 break;
             case 40:
                 pd.SetInt(nameof(PlayerData.grimmChildLevel), state + 1);
                 pd.SetInt(nameof(PlayerData.charmCost_40), state == GrimmchildStateCarefreeMelody ? CarefreeMelodyCost : GrimmchildCost);
-                pd.SetInt(nameof(PlayerData.destroyedNightmareLantern, state == GrimmchildStateCarefreeMelody));
+                pd.SetBool(nameof(PlayerData.destroyedNightmareLantern), state == GrimmchildStateCarefreeMelody);
                 // TODO: orig kills Grimmchild & runs a coroutine to force a re-check after a few frames.
                 // It may be worth delaying all UpdateEquippedCharms() calls by a few frames to ensure
                 // equip state settles.
