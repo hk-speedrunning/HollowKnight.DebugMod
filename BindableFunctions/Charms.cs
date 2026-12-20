@@ -4,18 +4,30 @@ namespace DebugMod;
 
 public static partial class BindableFunctions
 {
+    public static event Action OnGiveAllCharms;
+    public static event Action OnRemoveAllCharms;
+
     [BindableMethod(name = "CHARMS_GIVEALLCHARMS", category = "CATEGORY_CHARMS")]
-    public static void GiveAllCharms()
+    public static void GiveAllCharms() // TODO: Switch to Toggle All Charms
     {
         for (int id = 1; id <= 40; id++)
         {
             PlayerData.instance.SetBool($"gotCharm_{id}", true);
         }
-        SetCharmState(36, RoyalCharmStateKingsoul);
-        PlayerData.instance.SetBool(nameof(PlayerData.hasCharm), true);
+        SetCharmState(23, CharmStateUnbreakable);
+        SetCharmState(24, CharmStateUnbreakable);
+        SetCharmState(25, CharmStateUnbreakable);
+        SetCharmState(36, RoyalCharmStateVoidHeart);
+        SetCharmState(40, GrimmchildStateCarefreeMelody);
+
+        PlayerData.instance.SetBool(nameof(PlayerData.charmSlots), 11);  // TODO: version dependent
+
         PlayerData.instance.CountCharms();
+        PlayerData.instance.SetBool(nameof(PlayerData.hasCharm), true);
 
         DebugMod.LogConsole("Giving player all charms");
+
+        OnGiveAllCharms?.Invoke();
     }
 
     internal static void ToggleCharm(int id)
@@ -24,7 +36,6 @@ public static partial class BindableFunctions
         if (!pd.GetBool($"gotCharm_{id}"))
         {
             pd.SetBool($"gotCharm_{id}", true);
-            if(!PlayerData.instance.hasCharm) pd.SetBool(nameof(PlayerData.hasCharm), true);
         }
         else
         {
@@ -37,6 +48,7 @@ public static partial class BindableFunctions
             }
         }
         pd.CountCharms();
+        pd.SetBool(nameof(PlayerData.hasCharm, pd.charmsOwned > 0));
     }
 
     private const int CharmStateBroken = 1;
@@ -84,10 +96,15 @@ public static partial class BindableFunctions
             case 36:
                 pd.SetInt(nameof(PlayerData.royalCharmState), state);
                 pd.SetInt(nameof(PlayerData.charmCost_36), state == RoyalCharmStateVoidHeart ? VoidHeartCost : KingsoulCost);
+                pd.SetInt(nameof(PlayerData.gotShadeCharm), state == RoyalCharmStateVoidHeart);
                 break;
             case 40:
                 pd.SetInt(nameof(PlayerData.grimmChildLevel), state + 1);
                 pd.SetInt(nameof(PlayerData.charmCost_40), state == GrimmchildStateCarefreeMelody ? CarefreeMelodyCost : GrimmchildCost);
+                pd.SetInt(nameof(PlayerData.destroyedNightmareLantern, state == GrimmchildStateCarefreeMelody));
+                // TODO: orig kills Grimmchild & runs a coroutine to force a re-check after a few frames.
+                // It may be worth delaying all UpdateEquippedCharms() calls by a few frames to ensure
+                // equip state settles.
                 break;
         }
 
@@ -129,5 +146,6 @@ public static partial class BindableFunctions
         PlayerData.instance.CalculateNotchesUsed();
         HeroController.instance.CharmUpdate();
         PlayMakerFSM.BroadcastEvent("CHARM INDICATOR CHECK");
+        PlayMakerFSM.BroadcastEvent("CHARM EQUIP CHECK");
     }
 }
