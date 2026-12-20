@@ -312,24 +312,23 @@ public class InfoPanel : CanvasPanel
     private static string GetInputs()
     {
         // NB: somewhat random spacing to try and work around lack of monospace font availability
-        // TODO(port): pick proper characters
-        string l = DebugMod.IH.inputActions.left.State ? "<" : "  ";            // left
-        string u = DebugMod.IH.inputActions.up.State ? "⋀" : "  ";              // up
-        string d = DebugMod.IH.inputActions.down.State ? "⋁" : "  ";            // down
-        string r = DebugMod.IH.inputActions.right.State ? ">" : "  ";           // right
+        string left = DebugMod.IH.inputActions.left.State ? "<" : "  ";            // left
+        string up = DebugMod.IH.inputActions.up.State ? "⋀" : "  ";              // up
+        string down = DebugMod.IH.inputActions.down.State ? "⋁" : "  ";            // down
+        string right = DebugMod.IH.inputActions.right.State ? ">" : "  ";           // right
         string j = DebugMod.IH.inputActions.jump.State ? "j" : " ";             // jump
-        string s = DebugMod.IH.inputActions.dash.State ? "s" : "  ";            // dash
+        string d = DebugMod.IH.inputActions.dash.State ? "d" : "  ";            // dash
         string a = DebugMod.IH.inputActions.attack.State ? "a" : "  ";          // attack
-        string h = DebugMod.IH.inputActions.superDash.State ? "h" : "   ";      // crystal dash
+        string c = DebugMod.IH.inputActions.superDash.State ? "c" : "   ";      // crystal dash
         string n = DebugMod.IH.inputActions.dreamNail.State ? "n" : "   ";      // dream nail
-        string c = DebugMod.IH.inputActions.quickCast.State ? "c" : "  ";       // quick cast
-        string b = DebugMod.IH.inputActions.cast.State ? "b" : "  ";            // focus
+        string q = DebugMod.IH.inputActions.quickCast.State ? "q" : "  ";       // quick cast
+        string f = DebugMod.IH.inputActions.cast.State ? "f" : "  ";            // focus
         string m = DebugMod.IH.inputActions.quickMap.State ? "m" : "   ";       // map
         string i = DebugMod.IH.inputActions.openInventory.State ? "i" : "  ";   // inventory
         string p = DebugMod.IH.inputActions.pause.State ? "p" : "  ";           // pause
 
 
-        return $"{l}{u}{d}{r} {j}{s}{a}{h} {n}{c}{b} {m}{i}{p}";
+        return $"{left}{up}{down}{right} {j}{d}{a}{c} {n}{q}{f} {m}{i}{p}";
     }
 
     private static string GetRoomSpecificText()
