@@ -261,7 +261,8 @@ public class InfoPanel : CanvasPanel
 
     private static string GetDashFlags()
     {
-        return HeroController.instance.cState.dashing ? "✓" : "X";
+        return HeroController.instance.cState.dashing ? "✓" : "X" +
+            (HeroController.instance.cState.shadowDashing ? "✓" : "");
     }
 
     private static string GetJumpFlags()
