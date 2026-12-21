@@ -25,7 +25,7 @@ public static class TimeScale
     /// Note: use <c>TimeScale.Frozen</c> for freezing/unfreezing</summary>
     public static float CustomTimeScale
     {
-        get => tScale.timeScale;
+        get => tScale.TimeScale;
         set
         {
             float prevValue = CustomTimeScale;
@@ -48,7 +48,7 @@ public static class TimeScale
 
     public static float FastForwardScale
     {
-        get => tFastForward.timeScale;
+        get => tFastForward.TimeScale;
         set
         {
             if (Mathf.Approximately(value, FastForwardScale) || value < 0f) return;

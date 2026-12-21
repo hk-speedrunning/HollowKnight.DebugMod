@@ -1,9 +1,7 @@
 #if HK1578_OR_OLDER
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
-
-// TODO(port/1.5.78): stub for the TimeManager of 1.5.12620.
-// This doesn't actually work yet for Freeze -> pause unpause, which unfreezes incorrectly.
 
 // ReSharper disable once CheckNamespace
 internal static class TimeManager
@@ -27,7 +25,7 @@ internal static class TimeManager
             Multiplicative,
         }
 
-        public float timeScale;
+        private float timeScale;
 
         public float TimeScale
         {
@@ -55,13 +53,9 @@ internal static class TimeManager
 
     private static void UpdateTimeScale()
     {
-        float scale = TimeController.SlowMotionTimeScale * TimeController.PauseTimeScale
-            * TimeController.PlatformBackgroundTimeScale * TimeController.GenericTimeScale;
-        foreach (TimeControlInstance instance in instances)
-        {
-            scale *= instance.timeScale;
-        }
-        Time.timeScale = scale < 0.01f ? 0f : scale;
+        float scale = instances.Aggregate<TimeControlInstance, float>(1, (current, instance) => current * instance.TimeScale);
+
+        Time.timeScale = scale;
     }
 }
 #endif
