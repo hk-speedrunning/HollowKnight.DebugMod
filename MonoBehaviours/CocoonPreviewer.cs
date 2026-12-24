@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace DebugMod.MonoBehaviours;
 
+/// <summary>
+/// This is the Shade previewer, but left named as in upstream for conflict avoidance.
+/// </summary>
 public class CocoonPreviewer : MonoBehaviour
 {
     public bool previewEnabled;

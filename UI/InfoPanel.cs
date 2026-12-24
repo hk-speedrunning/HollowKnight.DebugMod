@@ -80,6 +80,7 @@ public class InfoPanel : CanvasPanel
 
         AppendInfo("INFOPANEL_HEALTH", () => $"{PlayerData.instance.health} / {PlayerData.instance.maxHealth}");
         AppendInfo("INFOPANEL_SOUL", () => $"{PlayerData.instance.MPCharge} / {PlayerData.instance.maxMP}");
+        AppendInfo("INFOPANEL_GRUBS", () => $"{PlayerData.instance.grubsCollected} / 46 ({PlayerData.instance.grubRewards})");
         AppendInfo("INFOPANEL_COMPLETION", () => $"{PlayerData.instance.completionPercentage}%");
 
         if (DebugMod.settings.ExpandedInfoPanel)
@@ -117,7 +118,7 @@ public class InfoPanel : CanvasPanel
         AppendInfo("INFOPANEL_HARDLAND", () => HeroController.instance.cState.willHardLand);  // Could combine into above to make room if needed
         AppendInfo("INFOPANEL_SWIMMING", () => HeroController.instance.cState.swimming);
         AppendInfo("INFOPANEL_RECOILING", () => HeroController.instance.cState.recoiling);
-        AppendInfo("INFOPANEL_SOARING", () => HeroController.instance.cState.superDashing);
+        AppendInfo("INFOPANEL_SUPERDASHING", () => HeroController.instance.cState.superDashing);
 
         y += sectionBreak;
 
