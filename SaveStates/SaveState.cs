@@ -489,6 +489,7 @@ public class SaveState
         PlayerData.instance.health = data.savedPd.health;
 
         HudHelper.RefreshMasks();
+        HudHelper.RefreshVessels();
     }
     #endregion
 
