@@ -23,22 +23,6 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "MASKSANDVESSELS_GIVEVESSEL", category = "CATEGORY_MASKSANDVESSELS")]
-    public static void GiveVessel()
-    {
-        if (PlayerData.instance.MPReserveMax < 99)
-        {
-            PlayerData.instance.SetInt(nameof(PlayerData.MPReserveMax), PlayerData.instance.MPReserveMax + 33);
-            HudHelper.RefreshVessels();
-
-            DebugMod.LogConsole("Added soul vessel");
-        }
-        else
-        {
-            DebugMod.LogConsole("You have the maximum number of soul vessels");
-        }
-    }
-
     [BindableMethod(name = "MASKSANDVESSELS_TAKEMASK", category = "CATEGORY_MASKSANDVESSELS")]
     public static void TakeAwayMask()
     {
@@ -54,6 +38,22 @@ public static partial class BindableFunctions
         else
         {
             DebugMod.LogConsole("You have the minimum number of masks");
+        }
+    }
+
+    [BindableMethod(name = "MASKSANDVESSELS_GIVEVESSEL", category = "CATEGORY_MASKSANDVESSELS")]
+    public static void GiveVessel()
+    {
+        if (PlayerData.instance.MPReserveMax < 99)
+        {
+            PlayerData.instance.SetInt(nameof(PlayerData.MPReserveMax), PlayerData.instance.MPReserveMax + 33);
+            HudHelper.RefreshVessels();
+
+            DebugMod.LogConsole("Added soul vessel");
+        }
+        else
+        {
+            DebugMod.LogConsole("You have the maximum number of soul vessels");
         }
     }
 
