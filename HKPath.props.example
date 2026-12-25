@@ -13,6 +13,6 @@
   </PropertyGroup>
   <ItemGroup>
     <!-- You can copy to additional directories here, if necessary. -->
-    <!-- <AdditionalModsDir>$(HkGameDir)/hollow_knight_Data/Managed/Mods</AdditionalModsDir> -->
+    <!-- <AdditionalModsDir Include="$(HkGameDir)/hollow_knight_Data/Managed/Mods" /> -->
   </ItemGroup>
 </Project>

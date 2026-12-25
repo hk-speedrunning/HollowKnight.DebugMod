@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- Imports HollowKnightPath.props; see HollowKnightPath.props.example. -->
-    <Import Condition="Exists('HollowKnightPath.props')" Project="HollowKnightPath.props" />
+    <!-- Imports HKPath.props; see HKPath.props.example. -->
+    <Import Condition="Exists('HKPath.props')" Project="HKPath.props" />
     <PropertyGroup Condition="'$(TargetFramework)' == '' And '$(CI)' != 'true'"><TargetFramework>hk1512620</TargetFramework></PropertyGroup>
     <Import Project="TargetFrameworks.props" />
 
@@ -97,7 +97,7 @@
 	</ItemGroup>
 
 	<!-- Copy the mod to all folders specified. -->
-	<Target Name="CopyMod" AfterTargets="AddDependenciesToBinaries" Outputs="%(AdditionalModsDir.Identity)">
+	<Target Name="CopyMod" AfterTargets="Package" Outputs="%(AdditionalModsDir.Identity)">
 		<PropertyGroup>
 			<Destination>%(AdditionalModsDir.Identity)</Destination>
 		</PropertyGroup>
