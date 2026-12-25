@@ -1,13 +1,8 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-    <!-- 
-      Imports silksong path properties only if present in order to allow CI builds. The file should be gitignored.
-      If you are checking out from git and need to create a new one, you can use `dotnet new silksongpath` to generate one.
-    -->
-	
-	  <!-- EXTRA: Add an <ItemGroup> w/ <PluginFolderPath Include="/path/to/folder" /> for each folder to copy to. -->
-    <Import Condition="Exists('SilksongPath.props')" Project="SilksongPath.props" />
-    <PropertyGroup Condition="'$(TargetFramework)' == ''"><TargetFramework>hk1512620</TargetFramework></PropertyGroup>
+    <!-- Imports HollowKnightPath.props; see HollowKnightPath.props.example. -->
+    <Import Condition="Exists('HollowKnightPath.props')" Project="HollowKnightPath.props" />
+    <PropertyGroup Condition="'$(TargetFramework)' == '' And '$(CI)' != 'true'"><TargetFramework>hk1512620</TargetFramework></PropertyGroup>
     <Import Project="TargetFrameworks.props" />
 
   <PropertyGroup>
@@ -29,10 +24,10 @@
     
     <!--Shortens and anonymizes paths in debug symbols relative to the project directory. Breakpoints will not work, however.-->
     <PathMap Condition="'$(Configuration)' == 'Release'">$(MSBuildProjectDirectory)=/</PathMap>
-    <PackageId>Silksong.$(AssemblyTitle)</PackageId>
+    <PackageId>HollowKnight.$(AssemblyTitle)</PackageId>
     <PackageLicenseExpression>MIT</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-    <RepositoryUrl>https://github.com/hk-speedrunning/Silksong.DebugMod</RepositoryUrl>
+    <RepositoryUrl>https://github.com/hk-speedrunning/HollowKnight.DebugMod</RepositoryUrl>
 
     <NeutralLanguage>EN</NeutralLanguage>
 
@@ -62,70 +57,55 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Remove="thunderstore/temp;thunderstore/dist" />
-    <Folder Include="thunderstore\dist\" />
-    <None Include="C:\projects\Silksong.DebugMod\.editorconfig" />
-    <None Include="README.md" Pack="True" PackagePath="README.md" />
-  </ItemGroup>
-
-  <ItemGroup>
+    <None Include=".editorconfig" />
     <Content Include=".config\dotnet-tools.json" />
   </ItemGroup>
 
 	<ItemGroup>
-		<Binaries Include="$(TargetPath)" LocalDir="/" PackDir="/plugins" />
-		<Binaries Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/" PackDir="/plugins" />
-		<Binaries Include="$(ProjectDir)/languages/*.json" LocalDir="languages" PackDir="plugins/languages" />
+		<Binaries Include="$(TargetPath)" LocalDir="/" />
+		<Binaries Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/" />
+		<Binaries Include="languages/*.json" LocalDir="languages" />
+    <Binaries Include="README.md" LocalDir="/" />
+    <None Include="README.md" Pack="True" PackagePath="README.md" />
+    <None Include="dist/icon.png" Pack="True" PackagePath="icon.png" />
 	</ItemGroup>
 
   <!-- ReferencePath only exists in the build targets -->
   <Target Name="AddDependenciesToBinaries" AfterTargets="PostBuildEvent">
     <ItemGroup>
-      <Binaries Include="@(ReferencePath)" Condition="'%(Filename)' == '0Harmony'" LocalDir="/" PackDir="/plugins" />
+      <Binaries Include="@(ReferencePath)" Condition="'%(Filename)' == '0Harmony'" LocalDir="/" />
     </ItemGroup>
   </Target>
 
-  <Target Name="PackageThunderstore" AfterTargets="PostBuildEvent">
+  <Target Name="Package" AfterTargets="AddDependenciesToBinaries">
     <PropertyGroup>
-      <ThunderstoreDir>$(ProjectDir)/thunderstore</ThunderstoreDir>
+      <ExportName>DebugMod-$(Version)-$(TargetFramework)</ExportName>
     </PropertyGroup>
-		<RemoveDir Directories="$(ThunderstoreDir)/temp;$(ThunderstoreDir)/dist" />
-    <MakeDir Directories="$(ThunderstoreDir)/temp" />
-    <Copy SourceFiles="@(Binaries)" DestinationFolder="$(ThunderstoreDir)/temp/%(Binaries.PackDir)" />
-    <Exec Command="dotnet tool restore" />
-    <Exec Command="dotnet tcli build --config-path &quot;$(ThunderstoreDir)/thunderstore.toml&quot; --package-name &quot;$(AssemblyTitle)&quot; --package-version $(Version)" StandardOutputImportance="High" StandardErrorImportance="High" />
-  </Target>
+    <MakeDir Directories="dist/out" />
     
-  <Target Name="PackageManual" AfterTargets="PostBuildEvent">
-      <RemoveDir Directories="$(IntermediateOutputPath)/archive" />
-      <Copy SourceFiles="@(Binaries)" DestinationFolder="$(IntermediateOutputPath)/archive/$(TargetName)/%(Binaries.LocalDir)" />
-
-      <PropertyGroup>
-        <ModlistVersion>0.3.1</ModlistVersion>
-        <!-- Use Thunderstore for now, since the silksong-modding GitHub is blocked. Ideally this would be on NuGet -->
-        <!--ModlistUrl>https://github.com/silksong-modding/Silksong.ModList/releases/download/v$(ModlistVersion)/silksong_modding-Modlist-$(ModlistVersion).zip/</ModlistUrl-->
-        <ModlistUrl>https://thunderstore.io/package/download/silksong_modding/Modlist/$(ModlistVersion)/</ModlistUrl>
-				<ExportFolder>$(ThunderstoreDir)/manual</ExportFolder>
-      </PropertyGroup>
-      <DownloadFile Condition="!Exists('$(IntermediateOutputPath)/Silksong.Modlist.$(ModlistVersion).zip')" SourceUrl="$(ModlistUrl)" DestinationFolder="$(IntermediateOutputPath)" DestinationFileName="Silksong.Modlist.$(ModlistVersion).zip" />
-      <Unzip SourceFiles="$(IntermediateOutputPath)/Silksong.Modlist.$(ModlistVersion).zip" DestinationFolder="$(IntermediateOutputPath)/archive/Silksong.Modlist" />
-		
-      <MakeDir Directories="$(ExportFolder)" />
-      <Delete Files="$(ExportFolder)/$(TargetName)_MANUAL.zip" /> 
-      <ZipDirectory SourceDirectory="$(IntermediateOutputPath)/archive" DestinationFile="$(ExportFolder)/$(TargetName)_MANUAL.zip" Overwrite="True" />
+    <Delete Files="dist/out/DebugMod-**-$(TargetFramework).zip" />
+    <RemoveDir Directories="$(IntermediateOutputPath)/$(ExportName)" />
+    <Copy SourceFiles="@(Binaries)" DestinationFolder="$(IntermediateOutputPath)/$(ExportName)/%(Binaries.LocalDir)" />
+    
+    <ZipDirectory SourceDirectory="$(IntermediateOutputPath)/$(ExportName)" DestinationFile="dist/out/$(ExportName).zip" Overwrite="true" /> 
+    <RemoveDir Directories="$(IntermediateOutputPath)/$(ExportName)" />
   </Target>
 
 	<ItemGroup>
-		<!-- Add the standard SilksongPluginsFolder defined in SilksongPath.props -->
-		<AdditionalPluginFolderPath Include="$(SilksongPluginsFolder)" Condition="'$(SilksongPluginsFolder)' != '' And Exists('$(SilksongPluginsFolder)')" />
+		<!-- Add the standard ModsDir defined in HKPath.props -->
+		<AdditionalModsDir Include="$(ModsDir)" Condition="'$(ModsDir)' != '' And Exists('$(ModsDir)')" />
 	</ItemGroup>
 
-	<!-- Copy the mod to all folders specified -->
-	<Target Name="CopyMod" AfterTargets="PostBuildEvent" Outputs="%(AdditionalPluginFolderPath.Identity)">
+	<!-- Copy the mod to all folders specified. -->
+	<Target Name="CopyMod" AfterTargets="AddDependenciesToBinaries" Outputs="%(AdditionalModsDir.Identity)">
 		<PropertyGroup>
-			<Destination>%(AdditionalPluginFolderPath.Identity)</Destination>
+			<Destination>%(AdditionalModsDir.Identity)</Destination>
 		</PropertyGroup>
-		<Message Importance="high" Text="Copying plugin files to $(Destination)"/>
-		<Copy SourceFiles="@(Binaries)" DestinationFolder="$(Destination)/hk_speedrunning-$(AssemblyTitle)/%(Binaries.LocalDir)" Condition="'$(Destination)' != '' And Exists('$(Destination)')" />
+		<Message Importance="high" Text="Copying mod files to $(Destination)"/>
+    <Unzip 
+      SourceFiles="dist/out/DebugMod-$(Version)-$(TargetFramework).zip" 
+      DestinationFolder="$(Destination)/DebugMod" 
+      Condition="'$(Destination)' != '' And Exists('$(Destination)')" 
+    />
 	</Target>
 </Project>

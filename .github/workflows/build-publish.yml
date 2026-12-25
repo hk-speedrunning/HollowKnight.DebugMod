@@ -30,7 +30,7 @@ jobs:
       version: ${{ steps.version.outputs.version }}
       attestation-url: ${{ steps.attest.outputs.attestation-url }}
       # when you are ready to publish your first release, change this to 'true'
-      allow-release: 'true'
+      allow-release: 'false'
       is-new-version: ${{ !fromJSON(steps.needs-release.outputs.exists || 'true') }}
 
     steps:
@@ -49,21 +49,16 @@ jobs:
         VERSION=$(dotnet build DebugMod.csproj -getProperty:Version)
         echo Version is $VERSION
         echo "version=$VERSION" >> $GITHUB_OUTPUT
-    - name: Upload thunderstore artifact
-      uses: actions/upload-artifact@v7
-      with:
-        name: mod-bundle
-        path: thunderstore/dist
     - name: Upload nuget artifact
       uses: actions/upload-artifact@v7
       with:
         name: nuget
         path: nuget/
-    - name: Upload manual artifact
+    - name: Upload mod artifact
       uses: actions/upload-artifact@v7
       with:
-        name: manual-bundle
-        path: thunderstore/manual
+        name: bundle
+        path: dist/out/*.zip
     - name: Check if release needed
       id: needs-release
       uses: mukunku/tag-exists-action@v1.7.0
@@ -76,49 +71,8 @@ jobs:
       if: github.event_name == 'push' && steps.needs-release.outputs.exists == 'false'
       with:
         subject-path: |
-          thunderstore/dist/*.zip
+          dist/out/*.zip
           nuget/*.nupkg
-
-  # Publish to Thunderstore to that users can install it
-  release-thunderstore:
-    needs:
-      - build
-    runs-on: ubuntu-latest
-    if: |
-      (
-        github.event_name == 'push' &&
-        needs.build.outputs.allow-release == 'true' &&
-        needs.build.outputs.is-new-version == 'true'
-      ) ||
-      (
-        github.event_name == 'workflow_dispatch' &&
-        github.event.inputs.force_thunderstore == 'true'
-      )
-    # Do not substitute your Thunderstore API key in this workflow! Instead, add a secret to your repository.
-    # https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets
-    env:
-      THUNDERSTORE_API_KEY: ${{ secrets.THUNDERSTORE_API_KEY }}
-
-    steps:
-    - uses: actions/checkout@v7
-    - name: Setup .NET
-      uses: actions/setup-dotnet@v6.1.0
-      with:
-        dotnet-version: 9.x
-    - name: Restore tools
-      run: dotnet tool restore
-    - name: Download artifact
-      uses: actions/download-artifact@v8
-      with:
-        name: mod-bundle
-        path: thunderstore/dist
-    - name: Publish to Thunderstore
-      if: env.THUNDERSTORE_API_KEY != ''
-      run: |-
-        dotnet tcli publish \
-          --config-path thunderstore/thunderstore.toml \
-          --file thunderstore/dist/*.zip \
-          --token $THUNDERSTORE_API_KEY
 
   # Publish to NuGet so that other mods can depend on it in CI
   release-nuget:
@@ -166,16 +120,11 @@ jobs:
     if: github.event_name == 'push' && needs.build.outputs.allow-release == 'true' && needs.build.outputs.is-new-version == 'true'
 
     steps:
-    - name: Download thunderstore artifact
+    - name: Download bundle
       uses: actions/download-artifact@v8
       with:
-        name: mod-bundle
-        path: thunderstore/dist
-    - name: Download manual artifact
-      uses: actions/download-artifact@v8
-      with:
-        name: manual-bundle
-        path: thunderstore/manual
+        name: bundle
+        path: dist/
     - name: Release
       uses: softprops/action-gh-release@v3.0.5
       with:
@@ -186,5 +135,4 @@ jobs:
         body: |
           Build attested at ${{ needs.build.outputs.attestation-url }}
         files: |
-          thunderstore/dist/*.zip
-          thunderstore/manual/*.zip
+          dist/*.zip
