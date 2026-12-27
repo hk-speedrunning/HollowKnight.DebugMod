@@ -1,6 +1,8 @@
-﻿using DebugMod.Keybinds;
-using System;
+﻿using DebugMod.Helpers;
+using DebugMod.Keybinds;
+using HutongGames.PlayMaker.Actions;
 using JetBrains.Annotations;
+using System;
 
 namespace DebugMod;
 
@@ -10,6 +12,8 @@ public static partial class BindableFunctions
     public static event Action OnGiveAllCharms;
     [PublicAPI]
     public static event Action OnRemoveAllCharms;
+
+    internal static bool EquipAnywhere;
 
     [BindableMethod(name = "CHARMS_GIVEALLCHARMS", category = "CATEGORY_CHARMS")]
     public static void GiveAllCharms() // TODO: Switch to Toggle All Charms
@@ -32,6 +36,48 @@ public static partial class BindableFunctions
         DebugMod.LogConsole("Giving player all charms");
 
         OnGiveAllCharms?.Invoke();
+    }
+
+    [BindableMethod(name = "CHARMS_OVERCHARMED", category = "CATEGORY_CHARMS")]
+    public static void ToggleOvercharmed()
+    {
+        PlayerData.instance.canOvercharm = true;
+        PlayerData.instance.overcharmed = !PlayerData.instance.overcharmed;
+
+        PlayMakerFSM.BroadcastEvent("CHARM INDICATOR CHECK");
+        PlayMakerFSM.BroadcastEvent("CHARM EQUIP CHECK");
+
+        DebugMod.LogConsole($"Overcharm {(PlayerData.instance.overcharmed ? "enabled" : "disabled")}");
+    }
+
+    [BindableMethod(name = "CHARMS_EQUIPANYWHERE", category = "CATEGORY_CHARMS")]
+    public static void ToggleEquipAnywhere()
+    {
+        var fsm = GameCameras.instance.hudCamera.transform.Find("Inventory/Charms").gameObject.LocateMyFSM("UI Charms");
+        if (!fsm)
+        {
+            DebugMod.LogConsole("Failed to toggle equip anywhere; no FSM found");
+            return;
+        }
+
+        EquipAnywhere = !EquipAnywhere;
+
+        // Prevent bench & binding reminder on main UI
+        foreach (var act in fsm.GetState("Deactivate UI").Actions)
+        {
+            if (act is PlayerDataBoolTest { boolName.value: "atBench" } || act.GetType().Name == "GGCheckBoundCharms")
+                act.Enabled = !EquipAnywhere;
+        }
+
+        // Prevent bench reminder on top UI
+        foreach (var act in fsm.GetState("Set Current Item Num").Actions)
+        {
+            if (act is PlayerDataBoolTest { boolName.value: "atBench" })
+                act.Enabled = !EquipAnywhere;
+
+        }
+
+        DebugMod.LogConsole($"Equip Anywhere {(EquipAnywhere ? "enabled" : "disabled")}");
     }
 
     internal static void ToggleCharm(int id)

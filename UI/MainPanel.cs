@@ -82,6 +82,7 @@ public class MainPanel : CanvasPanel
         AppendRow(1, 1, 1);
         AppendToggleControl("CHEATS_INFINITEHP", () => DebugMod.infiniteHP, BindableFunctions.ToggleInfiniteHP);
         AppendToggleControl("CHEATS_INFINITESOUL", () => DebugMod.infiniteSoul, BindableFunctions.ToggleInfiniteSoul);
+        AppendToggleControl("CHARMS_OVERCHARMED", () => PlayerData.instance.overcharmed, BindableFunctions.ToggleOvercharmed);
         AppendRow(2, 1);
         AppendToggleControl("CHEATS_TOGGLEHEROCOLLIDER", () => DebugMod.heroColliderDisabled,
             BindableFunctions.ToggleHeroCollider);
@@ -142,7 +143,7 @@ public class MainPanel : CanvasPanel
         AppendToggleControl("VISUAL_FORCECAMERAFOLLOW", () => DebugMod.cameraFollow,
             BindableFunctions.ForceCameraFollow);
         AppendRow(1, 1);
-        AppendToggleControl("VISUAL_PREVIEWCOCOONPOSITION", CocoonPreviewToggled,
+        AppendToggleControl("VISUAL_PREVIEWSHADEPOSITION", CocoonPreviewToggled,
             BindableFunctions.PreviewCocoonPosition);
 
         static bool CocoonPreviewToggled()
@@ -239,13 +240,16 @@ public class MainPanel : CanvasPanel
         AppendBasicControl("SAVESTATES_OPENPACKSFOLDER", () => OpenFolder(SaveStateManager.packsBaseDirectory));
 
         AppendSectionHeader("CATEGORY_MISC");
-        AppendRow(1, 1);
+        AppendRow(1, 1, 1);
         AppendBasicControl("MISC_SETHAZARDRESPAWN", BindableFunctions.SetHazardRespawn);
         AppendBasicControl("MISC_HAZARDRESPAWN", BindableFunctions.Respawn);
+        AppendToggleControl("MISC_TOGGLEINFECTION", () => PlayerData.instance.crossroadsInfected, BindableFunctions.ToggleInfection);
+        AppendRow(1);
+        AppendBasicControl("MISC_CLEARWHITESCREEN", BindableFunctions.ClearWhiteScreen);
         AppendRow(1, 1, 1);
         AppendBasicControl("MISC_DAMAGESELF", BindableFunctions.SelfDamage);
         AppendBasicControl("MISC_KILLSELF", BindableFunctions.KillSelf);
-        AppendBasicControl("MISC_BREAKCOCOON", BindableFunctions.BreakCocoon);
+        AppendBasicControl("MISC_RECOVERSHADE", BindableFunctions.RecoverShade);
         AppendRow(1, 1);
         AppendBasicControl("MISC_RESETCURRENTSCENEDATA", BindableFunctions.ResetCurrentScene);
         AppendBasicControl("MISC_BLOCKSCENEDATACHANGES", BindableFunctions.BlockCurrentSceneChanges);
@@ -262,8 +266,8 @@ public class MainPanel : CanvasPanel
         CanvasPanel cloakTile = null;
         cloakTile = AppendLabeledTile("SKILLS_MOTHWINGCLOAK", () =>
         {
-            cloakTile.Get<CanvasImage>("Icon").SetImage(PlayerData.instance.hasShadowDash ? 
-                UICommon.images["ShadeCloak"]: UICommon.images["MothwingCloak"]);
+            cloakTile.Get<CanvasImage>("Icon").SetImage(PlayerData.instance.hasShadowDash ?
+                UICommon.images["ShadeCloak"] : UICommon.images["MothwingCloak"]);
             return PlayerData.instance.hasDash || PlayerData.instance.hasShadowDash;
         }, BindableFunctions.ToggleCloak, "MothwingCloak");
         AppendLabeledTile("SKILLS_MANTISCLAW", () => PlayerData.instance.hasWalljump, BindableFunctions.ToggleMantisClaw, "MantisClaw");
@@ -273,7 +277,7 @@ public class MainPanel : CanvasPanel
         CanvasPanel dreamTile = null;
         dreamTile = AppendLabeledTile("SKILLS_DREAMNAIL", () =>
         {
-            var level = PlayerData.instance.hasDreamNail ? 
+            var level = PlayerData.instance.hasDreamNail ?
                 (PlayerData.instance.hasDreamGate ? (PlayerData.instance.dreamNailUpgraded ? 3 : 2) : 1) : 0;
             dreamTile.Get<CanvasImage>("Icon").SetImage(level switch
             {
@@ -284,18 +288,21 @@ public class MainPanel : CanvasPanel
             return PlayerData.instance.hasDreamNail;
         }, () =>
         {
-            var level = PlayerData.instance.hasDreamNail ? 
+            var level = PlayerData.instance.hasDreamNail ?
                 (PlayerData.instance.hasDreamGate ? (PlayerData.instance.dreamNailUpgraded ? 3 : 2) : 1) : 0;
             if (!PlayerData.instance.hasDreamNail)
             {
                 PlayerData.instance.SetBool(nameof(PlayerData.hasDreamNail), true);
-            } else if (!PlayerData.instance.hasDreamGate)
+            }
+            else if (!PlayerData.instance.hasDreamGate)
             {
                 PlayerData.instance.SetBool(nameof(PlayerData.hasDreamGate), true);
-            } else if (!PlayerData.instance.dreamNailUpgraded)
+            }
+            else if (!PlayerData.instance.dreamNailUpgraded)
             {
                 PlayerData.instance.SetBool(nameof(PlayerData.dreamNailUpgraded), true);
-            } else
+            }
+            else
             {
                 PlayerData.instance.SetBool(nameof(PlayerData.hasDreamNail), false);
                 PlayerData.instance.SetBool(nameof(PlayerData.hasDreamGate), false);
@@ -397,7 +404,7 @@ public class MainPanel : CanvasPanel
             }
         }
 
-        AppendIncrementTile("MASKSANDVESSELS_SOUL", () => PlayerData.instance.MPCharge + PlayerData.instance.MPReserve, 
+        AppendIncrementTile("MASKSANDVESSELS_SOUL", () => PlayerData.instance.MPCharge + PlayerData.instance.MPReserve,
             value =>
             {
                 PlayerData.instance.MPCharge = Math.Min(value, PlayerData.instance.maxMP);
@@ -418,8 +425,9 @@ public class MainPanel : CanvasPanel
         }
 
         AppendSectionHeader("CATEGORY_CHARMS");
-        AppendRow(1);
+        AppendRow(1, 1);
         AppendBasicControl("CHARMS_GIVEALLCHARMS", BindableFunctions.GiveAllCharms);
+        AppendToggleControl("CHARMS_EQUIPANYWHERE", () => BindableFunctions.EquipAnywhere, BindableFunctions.ToggleEquipAnywhere);
 
         // Inventory grid order, from InvCharmBackboard.charmNum
         int[] charmOrder = [
@@ -435,7 +443,7 @@ public class MainPanel : CanvasPanel
             {
                 23 or 24 or 25 => [$"Charm_{charm}", $"Charm_{charm}_Broken", $"Charm_{charm}_Unbreakable"],
                 36 => ["Charm_36", "Charm_36_1", "Charm_36_2", "Charm_36_3", "Charm_36_4"],
-                40 => ["Charm_40", "Charm_40_2", "Charm_40_3", "Charm_40_4", "Charm_40_5"],
+                40 => ["Charm_40_2", "Charm_40_2", "Charm_40_3", "Charm_40_4", "Charm_40_5"],
                 _ => [$"Charm_{charm}"],
             };
 
@@ -460,7 +468,8 @@ public class MainPanel : CanvasPanel
         AppendSectionHeader("CATEGORY_ITEMS");
         AppendItemTile("ITEMS_LANTERN", nameof(PlayerData.hasLantern), "Inv_Lantern");
         AppendItemTile("ITEMS_TRAMPASS", nameof(PlayerData.hasTramPass), "Inv_TramPass");
-        AppendLabeledTile("ITEMS_MAPANDQUILL", () => PlayerData.instance.hasQuill, () => {
+        AppendLabeledTile("ITEMS_MAPANDQUILL", () => PlayerData.instance.hasQuill, () =>
+        {
             bool value = !PlayerData.instance.hasQuill;
             PlayerData.instance.SetBool(nameof(PlayerData.hasQuill), value);
             PlayerData.instance.SetBool(nameof(PlayerData.hasMap), value);
@@ -594,7 +603,7 @@ public class MainPanel : CanvasPanel
     private static void OpenFolder(string path)
     {
         path = Path.GetFullPath(path); // Make slashes consistent
-        
+
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
         {
             ProcessStartInfo info = new("xdg-open");
@@ -748,7 +757,7 @@ public class MainPanel : CanvasPanel
     private CanvasText AppendSubheading(string name)
     {
         currentTab.AppendPadding(UICommon.ScaleHeight(2));
-        
+
         CanvasText text = currentTab.AppendFixed(new CanvasText(name), SubheaderFontSize);
         text.Text = Localization.Get(name);
         text.Font = UICommon.trajanBold;

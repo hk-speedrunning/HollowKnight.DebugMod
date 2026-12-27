@@ -43,7 +43,7 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "VISUAL_PREVIEWCOCOONPOSITION", category = "CATEGORY_VISUAL")]
+    [BindableMethod(name = "VISUAL_PREVIEWSHADEPOSITION", category = "CATEGORY_VISUAL")]
     public static void PreviewCocoonPosition()
     {
         CocoonPreviewer component = GameManager.instance.GetComponent<CocoonPreviewer>()

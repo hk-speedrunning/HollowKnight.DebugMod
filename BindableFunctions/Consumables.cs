@@ -14,6 +14,7 @@ public static partial class BindableFunctions
     [BindableMethod(name = "CONSUMABLES_GIVEESSENCE", category = "CATEGORY_CONSUMABLES")]
     public static void GiveEssence()
     {
+        // TODO: raise HUD when pressed
         PlayerData.instance.SetInt(nameof(PlayerData.dreamOrbs), PlayerData.instance.dreamOrbs + 100);
         DebugMod.LogConsole("Giving player 100 essence");
     }

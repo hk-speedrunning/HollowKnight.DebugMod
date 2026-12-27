@@ -66,6 +66,11 @@ internal static class Utils
         return state.Actions.FirstOrDefault(act => act is T) as T;
     }
 
+    internal static FsmEvent? GetEvent(this PlayMakerFSM fsm, string name)
+    {
+        return fsm.FsmEvents.FirstOrDefault(e => e.Name == name);
+    }
+
     public static void Add<TKey, TValue>(this Dictionary<TKey, TValue> dict, TKey key, TValue value, bool condition)
         where TKey : notnull
     {

@@ -85,8 +85,8 @@ public static partial class BindableFunctions
         }
     }
 
-    [BindableMethod(name = "MISC_BREAKCOCOON", category = "CATEGORY_MISC")]
-    public static void BreakCocoon()
+    [BindableMethod(name = "MISC_RECOVERSHADE", category = "CATEGORY_MISC")]
+    public static void RecoverShade()
     {
         int geo = PlayerData.instance.geoPool;
         PlayerData.instance.geoPool = 0;
@@ -101,6 +101,23 @@ public static partial class BindableFunctions
         {
             shade.LocateMyFSM("Shade Control").SendEvent("ZERO HP");
         }
+    }
+
+    [BindableMethod(name= "MISC_CLEARWHITESCREEN", category = "CATEGORY_MISC")]
+    public static void ClearWhiteScreen()
+    {
+        PlayMakerFSM wakeFSM = HeroController.instance.gameObject.LocateMyFSM("Dream Return");
+        wakeFSM.SetState("GET UP");
+        wakeFSM.SendEvent("FINISHED");
+        GameObject.Find("Blanker White").LocateMyFSM("Blanker Control").SendEvent("FADE OUT");
+        HeroController.instance.EnableRenderer();
+    }
+
+    [BindableMethod(name = "MISC_TOGGLEINFECTION", category = "CATEGORY_MISC")]
+    public static void ToggleInfection()
+    {
+        PlayerData.instance.crossroadsInfected = !PlayerData.instance.crossroadsInfected;
+        DebugMod.LogConsole($"Crossroads are now {(PlayerData.instance.crossroadsInfected ? "infected" : "uninfected")}");
     }
 
     [BindableMethod(name = "MISC_RESETCURRENTSCENEDATA", category = "CATEGORY_MISC")]
