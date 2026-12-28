@@ -85,11 +85,22 @@ public static class CommandPaletteCommands
         if (UIManager.instance.uiState.ToString() == "PAUSED")
             yield return GameManager.instance.PauseGameToggle();
         
-        GameManager.instance.BeginSceneTransition(new GameManager.SceneLoadInfo
+        SceneLoadInfo info = new()
         {
             SceneName = scene,
             EntryGateName = gate,
-        });
+        };
+#if !HK1315_OR_OLDER
+        if (gate == "door_dreamEnter")
+        {
+            info.PreventCameraFadeOut = true;
+            info.Visualization = GameManager.SceneLoadVisualizations.GodsAndGlory;
+
+            PlayerData.instance.dreamReturnScene = "GG_Workshop";
+            PlayerData.instance.bossReturnEntryGate = "left1"; // TODO: enter at the correct statue
+        }
+#endif
+        GameManager.instance.BeginSceneTransition(info);
     }
 
     #endregion
