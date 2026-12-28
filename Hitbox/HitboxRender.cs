@@ -86,7 +86,7 @@ public class HitboxRender : MonoBehaviour
     private HitboxType CategorizeHitbox(Collider2D collider2D)
     {
         GameObject go = collider2D.gameObject;
-        if (collider2D.GetComponent<DamageHero>() || go.LocateMyFSM("damages_hero") || go.GetTemplatedFsm("hornet_multi_wounder"))
+        if (collider2D.GetComponent<DamageHero>() || go.LocateMyFSM("damages_hero"))
         {
             return HitboxType.Enemy;
         }
