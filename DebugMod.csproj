@@ -102,10 +102,6 @@
 			<Destination>%(AdditionalModsDir.Identity)</Destination>
 		</PropertyGroup>
 		<Message Importance="high" Text="Copying mod files to $(Destination)"/>
-    <Unzip 
-      SourceFiles="dist/out/DebugMod-$(Version)-$(TargetFramework).zip" 
-      DestinationFolder="$(Destination)/DebugMod" 
-      Condition="'$(Destination)' != '' And Exists('$(Destination)')" 
-    />
+		<Copy SourceFiles="@(Binaries)" DestinationFolder="$(Destination)/DebugMod/%(Binaries.LocalDir)" SkipUnchangedFiles="true" Condition="'$(Destination)' != '' And Exists('$(Destination)')" />
 	</Target>
 </Project>
