@@ -33,6 +33,23 @@ public static class CommandPaletteCommands
 
     private static readonly string[] sceneBlacklist = [];
 
+    // the dreamReturnScene usually set by the entrypoint's `Dream Enter` Control FSM, which acts as the return scene on death
+    private static readonly Dictionary<string, string> dreamReturnScenes = new()
+    {
+        ["Dream_01_False_Knight"] = "Crossroads_10",
+        ["Dream_02_Mage_Lord"] = "Ruins1_24",
+        ["Dream_03_Infected_Knight"] = "Abyss_19",
+        ["Dream_04_White_Defender"] = "Waterways_15",
+        ["Dream_Backer_Shrine"] = "RestingGrounds_08",
+        ["Dream_Guardian_Hegemol"] = "Deepnest_Spider_Town",
+        ["Dream_Guardian_Lurien"] = "Ruins2_Watcher_Room",
+        ["Dream_Guardian_Monomon"] = "Fungus3_archive_02",
+        ["Dream_Mighty_Zote"] = "Room_Bretta_Basement",
+        ["Grimm_Nightmare"] = "Grimm_Main_Tent",
+        ["White_Palace_03_hub"] = "Abyss_05",
+        ["White_Palace_11"] = "Abyss_05",
+    };
+
     private static IEnumerable<CommandPaletteItem> TeleportPoints()
     {
         Dictionary<string, SceneTeleportMap.SceneInfo> teleportMap = SceneTeleportMap.GetTeleportMap();
@@ -90,6 +107,17 @@ public static class CommandPaletteCommands
             SceneName = scene,
             EntryGateName = gate,
         };
+        if (dreamReturnScenes.TryGetValue(scene, out string dreamReturnScene))
+        {
+            PlayerData.instance.dreamReturnScene = dreamReturnScene;
+        }
+
+        if (gate == "door1" && dreamReturnScenes.ContainsKey(scene))
+        {
+            info.PreventCameraFadeOut = true;
+            // prevent the knight from moving during dream wakeup animation
+            HeroController.instance.EnterWithoutInput(true);
+        }
 #if !HK1315_OR_OLDER
         if (gate == "door_dreamEnter")
         {
