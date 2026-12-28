@@ -10,7 +10,7 @@
     -->
 
     <PropertyGroup>
-        <HkGameLibsPackageVersion Condition="'$(HkGameLibsPackageVersion)' == ''">1.0.1</HkGameLibsPackageVersion>
+        <HkGameLibsPackageVersion Condition="'$(HkGameLibsPackageVersion)' == ''">1.0.3</HkGameLibsPackageVersion>
         <!-- define constants like HK1221 -->
         <DefineConstants>$(DefineConstants);$(TargetFramework.ToUpper())</DefineConstants>
     </PropertyGroup>

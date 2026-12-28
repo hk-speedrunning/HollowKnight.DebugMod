@@ -15,9 +15,9 @@
       },
       "HollowKnight.GameLibs": {
         "type": "Direct",
-        "requested": "[1.0.1-hollowknight.1.5.12620.api78, 1.0.1-hollowknight.1.5.12620.api78]",
-        "resolved": "1.0.1-hollowknight.1.5.12620.api78",
-        "contentHash": "W7K85Z+JmLt7xJEj0UkwZcJSDnb8TwcHmHiesLVxtA6ieozyeGolSoZ1Rp8gNhJ1WmpCH1AHLACCnjVzPEKgDw=="
+        "requested": "[1.0.3-hollowknight.1.5.12620.api78, 1.0.3-hollowknight.1.5.12620.api78]",
+        "resolved": "1.0.3-hollowknight.1.5.12620.api78",
+        "contentHash": "E6iWkIHdD8VK9VhHCN0185RbKhILJ9FN5ENxBmz1fSOIi4wPUEmYymxyE0OzftqzQttUgi95KeoSkWNJyHdU1g=="
       },
       "Microsoft.Unity.Analyzers": {
         "type": "Direct",
