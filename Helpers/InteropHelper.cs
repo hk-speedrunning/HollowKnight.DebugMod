@@ -19,12 +19,17 @@ internal static class InteropHelper
 
     internal static bool IsModInstalled(string id, Version minVersion)
     {
-        if (ModHooks.GetMod(id) is IMod mod)
+        if (ModHooks.GetMod(id) is not { } mod)
         {
-            return new Version(mod.GetVersion()) >= minVersion;
+            return false;
+        }
+        if (!Version.TryParse(mod.GetVersion(), out Version version))
+        {
+            // some mods might add arbitrary strings to the version
+            return false;
         }
 
-        return false;
+        return version >= minVersion;
     }
 
     internal static bool IsModInstalled(string id, string minVersion)
