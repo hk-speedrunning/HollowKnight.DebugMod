@@ -70,7 +70,8 @@ public static partial class BindableFunctions
         }
         else
         {
-            HeroController.instance.TakeDamage(HeroController.instance.gameObject, HeroController.instance.cState.facingRight ? CollisionSide.right : CollisionSide.left, 1, 1);
+            CollisionSide collisionSide = HeroController.instance.cState.facingRight ? CollisionSide.right : CollisionSide.left;
+            HeroController.instance.TakeDamage(HeroController.instance.gameObject, collisionSide, 1, 1);
             DebugMod.LogConsole("Attempting self damage");
         }
     }
