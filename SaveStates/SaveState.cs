@@ -288,8 +288,9 @@ public class SaveState
         EventRegister.SendEvent("HAZARD RESPAWN RESET");
         #endregion
 
-        // Close inventory and dialogue
-        EventRegister.SendEvent("INVENTORY CANCEL");
+        // Close dialogue
+        PlayMakerFSM.BroadcastEvent("BOX DOWN DREAM");
+        PlayMakerFSM.BroadcastEvent("CONVO CANCEL");
         // If another scene load operation is in progress, loading the scene will hang
         yield return ScenePreloader.FinishPendingOperations();
         ScenePreloader.Cleanup();
