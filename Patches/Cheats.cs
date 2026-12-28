@@ -17,20 +17,6 @@ namespace DebugMod.Patches;
 [HarmonyPatch]
 public static partial class BasePatches
 {
-    #region invincibility
-
-    [HarmonyPatch(typeof(HeroController), nameof(HeroController.TakeDamage))]
-    [HarmonyPrefix]
-    private static void HeroController_TakeDamage()
-    {
-        if (DebugMod.Invincible)
-        {
-            PlayerData.instance.isInvincible = true;
-        }
-    }
-
-    #endregion
-
     #region visual
 
     [HarmonyPatch(typeof(GameManager), nameof(GameManager.HazardRespawn))]
