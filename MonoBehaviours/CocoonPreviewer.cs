@@ -1,9 +1,14 @@
-﻿using DebugMod.UI;
+﻿using DebugMod.Hitbox;
+using DebugMod.UI;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
 namespace DebugMod.MonoBehaviours;
+
+// TODO: hide preview & lock circle when shade is present
+// Could also make retreat circle a second stage.
 
 /// <summary>
 /// This is the Shade previewer, but left named as in upstream for conflict avoidance.
@@ -50,7 +55,7 @@ public class CocoonPreviewer : MonoBehaviour
                 cocoon = new GameObject("Shade Preview");
                 cocoon.transform.position = new Vector3(position.x, position.y, 0.006f);
                 tk2dSprite sprite = tk2dSprite.AddComponent(cocoon, prefabSprite.Collection, prefabSprite.spriteId);
-                sprite.color = new Color(0.8f, 1f, 1f, 0.4f);
+                sprite.color = new Color(0.8f, 1f, 1f, 0.6f);
                 activeCocoonPreviews.Add(cocoon);
 
                 compass = new GameObject("Compass", typeof(SpriteRenderer));
@@ -87,6 +92,29 @@ public class CocoonPreviewer : MonoBehaviour
         else
         {
             Destroy(cocoon);
+        }
+    }
+
+    private Vector2 LocalToScreenPoint(Camera camera, GameObject go, Vector2 point)
+    {
+        Vector2 result = camera.WorldToScreenPoint(go.transform.TransformPoint(point));
+        return new Vector2((int)Math.Round(result.x), (int)Math.Round(Screen.height - result.y));
+    }
+
+    public void OnGUI()
+    {
+        if (!previewEnabled || Event.current?.type != EventType.Repaint || Camera.main == null || GameManager.instance == null || GameManager.instance.isPaused)
+        {
+            return;
+        }
+
+        foreach (var preview in activeCocoonPreviews)
+        {
+            if (!preview) continue;
+            Vector2 center = LocalToScreenPoint(Camera.main, preview, Vector2.zero);
+            Vector2 right = LocalToScreenPoint(Camera.main, preview, new Vector2(0f + 25f, 0f));
+            int radius = (int)Math.Round(Vector2.Distance(center, right));
+            Drawing.DrawCircle(center, radius, Color.magenta, HitboxRender.LineWidth, true, Mathf.Clamp(radius / 16, 4, 32));
         }
     }
 
