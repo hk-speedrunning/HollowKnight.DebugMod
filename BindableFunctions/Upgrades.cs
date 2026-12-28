@@ -78,7 +78,6 @@ public static partial class BindableFunctions
 
     private static readonly string[] stagBools =
     [
-        nameof(PlayerData.openedTown),
         nameof(PlayerData.openedCrossroads),
         nameof(PlayerData.openedGreenpath),
         nameof(PlayerData.openedFungalWastes),

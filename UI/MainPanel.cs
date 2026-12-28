@@ -486,21 +486,19 @@ public class MainPanel : CanvasPanel
         AppendBasicControl("WORLD_ALLMAPS", BindableFunctions.UnlockAllMaps);
         AppendBasicControl("WORLD_ALLFASTTRAVEL", BindableFunctions.UnlockAllFastTravel);
         AppendRow(1, 1);
-        AppendPdToggleControl("WORLD_DIRTMOUTHSTAG", nameof(PlayerData.openedTown));
         AppendPdToggleControl("WORLD_CROSSROADSSTAG", nameof(PlayerData.openedCrossroads));
-        AppendRow(1, 1);
         AppendPdToggleControl("WORLD_GREENPATHSTAG", nameof(PlayerData.openedGreenpath));
+        AppendRow(1, 1);
         AppendPdToggleControl("WORLD_QUEENSSTATIONSTAG", nameof(PlayerData.openedFungalWastes));
-        AppendRow(1, 1);
         AppendPdToggleControl("WORLD_QUEENSGARDENSSTAG", nameof(PlayerData.openedRoyalGardens));
+        AppendRow(1, 1);
         AppendPdToggleControl("WORLD_CITYSTOREROOMSSTAG", nameof(PlayerData.openedRuins1));
-        AppendRow(1, 1);
         AppendPdToggleControl("WORLD_KINGSSTATIONSTAG", nameof(PlayerData.openedRuins2));
+        AppendRow(1, 1);
         AppendPdToggleControl("WORLD_RESTINGGROUNDSSTAG", nameof(PlayerData.openedRestingGrounds));
-        AppendRow(1, 1);
         AppendPdToggleControl("WORLD_DISTANTVILLAGESTAG", nameof(PlayerData.openedDeepnest));
-        AppendPdToggleControl("WORLD_HIDDENSTATIONSTAG", nameof(PlayerData.openedHiddenStation));
         AppendRow(1, 1);
+        AppendPdToggleControl("WORLD_HIDDENSTATIONSTAG", nameof(PlayerData.openedHiddenStation));
         AppendPdToggleControl("WORLD_STAGNEST", nameof(PlayerData.openedStagNest));
 
         AppendSectionHeader("CATEGORY_CONSUMABLES");
