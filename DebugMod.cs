@@ -46,6 +46,7 @@ public partial class DebugMod : Mod, ITogglableMod
     internal static IEnumerator CurrentInvulnCoro;
     internal static IEnumerator CurrentDieCoro;
     internal static IEnumerator CurrentPlayerDeadCoro;
+    internal static IEnumerator CurrentPlayerDeadFromHazardCoro;
 
     public static DebugMod instance;
     private Harmony harmony;

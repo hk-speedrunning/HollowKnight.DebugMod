@@ -28,6 +28,13 @@ public static partial class BasePatches
         DebugMod.CurrentPlayerDeadCoro = __result;
     }
 
+    [HarmonyPatch(typeof(GameManager), nameof(GameManager.PlayerDeadFromHazard))]
+    [HarmonyPostfix]
+    private static void OnPlayerDeadFromHazard(IEnumerator __result)
+    {
+        DebugMod.CurrentPlayerDeadFromHazardCoro = __result;
+    }
+
     [HarmonyPatch(typeof(HeroController), nameof(HeroController.Die))]
     [HarmonyPostfix]
     private static void OnDie(IEnumerator __result)

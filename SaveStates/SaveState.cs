@@ -265,6 +265,8 @@ public class SaveState
             HeroController.instance.StopCoroutine(DebugMod.CurrentDieCoro);
         if (DebugMod.CurrentPlayerDeadCoro != null)
             HeroController.instance.StopCoroutine(DebugMod.CurrentPlayerDeadCoro);
+        if (DebugMod.CurrentPlayerDeadFromHazardCoro != null)
+            HeroController.instance.StopCoroutine(DebugMod.CurrentPlayerDeadFromHazardCoro);
         bool abortDeath = HeroController.instance.cState.dead;
         if (abortDeath)
         {
@@ -273,6 +275,7 @@ public class SaveState
         DebugMod.CurrentInvulnCoro = null;
         DebugMod.CurrentDieCoro = null;
         DebugMod.CurrentPlayerDeadCoro = null;
+        DebugMod.CurrentPlayerDeadFromHazardCoro = null;
         HeroController.instance.hazardInvulnRoutine = null;
 
         //fixes knockback storage
@@ -374,6 +377,12 @@ public class SaveState
         PlayMakerFSM.BroadcastEvent("TOOL EQUIPS CHANGED");
         PlayMakerFSM.BroadcastEvent("UPDATE NAIL DAMAGE");
         EventRegister.SendEvent("END FOLLOWERS INSTANT");
+
+        // Fix screen staying dark when loading during a hazard respawn
+        if (GameCameras.instance.cameraFadeFSM.ActiveStateName is "HazardFadingOut" or "WaitForHazardRespawn")
+        {
+            GameCameras.instance.cameraFadeFSM.Fsm.Event("FADE SCENE IN INSTANT");
+        }
 
         if (loadSafely)
         {
