@@ -253,8 +253,7 @@ public class SaveState
         BeforeLoad?.Invoke(this);
 
         // Dupe loading only works with safe loading enabled, so force it on if asked by extension to dupe.
-        var loadSafely = DebugMod.settings.SafeSaveStateLoading || LoadDuped
-            || data.saveScene == "Bone_East_08"; // Also, this scene is just evil
+        var loadSafely = DebugMod.settings.SafeSaveStateLoading || LoadDuped;
 
         //called here because this needs to be done here
         #region glitchfixes
