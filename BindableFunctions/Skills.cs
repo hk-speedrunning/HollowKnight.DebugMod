@@ -120,6 +120,7 @@ public static partial class BindableFunctions
         if (!PlayerData.instance.hasAcidArmour)
         {
             PlayerData.instance.SetBool(nameof(PlayerData.hasAcidArmour), true);
+            PlayMakerFSM.BroadcastEvent("GET ACID ARMOUR");
             DebugMod.LogConsole("Giving player Isma's Tear");
         }
         else
