@@ -30,7 +30,7 @@ public static class HudHelper
                 {
                     fsm.SetState("Break?");
                 }
-                else if (isFull && fsm.ActiveStateName != "Idle")
+                else if (isFull && !showsFull)
                 {
                     fsm.SetState("Heal?");
                 }
