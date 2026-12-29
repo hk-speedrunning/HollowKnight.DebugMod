@@ -322,6 +322,7 @@ public class SaveState
 
         sceneData[0].LoadHook();
 
+        Scene sceneBeforeTransition = USceneManager.GetActiveScene();
         GameManager.instance.BeginSceneTransition
         (
             new DebugModSaveStateSceneLoadInfo
@@ -337,7 +338,7 @@ public class SaveState
             }
         );
 
-        yield return new WaitUntil(() => USceneManager.GetActiveScene().name == data.saveScene);
+        yield return new WaitUntil(() => USceneManager.GetActiveScene() != sceneBeforeTransition);
 
         if (LoadDuped)
         {
