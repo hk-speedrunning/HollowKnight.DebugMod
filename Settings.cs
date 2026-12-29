@@ -266,7 +266,7 @@ public class Settings
             // TODO: "Fast-Forward Multiplier": "The time scale used when fast-forward is active."
             BoolMenuEntry("Disable Boss HP Bars", "Make bosses use the default HP bar.",
                 s => s.DisableBossHpBars, (s, v) => s.DisableBossHpBars = v),
-            BoolMenuEntry("Safe Savestate Loading", "Fixes some obscure issues when using savestates, but makes loading take longer.",
+            BoolMenuEntry("Safe Savestate Loading", "Fixes some obscure issues for savestates, but makes loading take longer.",
                 s => s.SafeSaveStateLoading, (s, v) => s.SafeSaveStateLoading = v),
             BoolMenuEntry("Savestate Numpad Keys", "Whether to select savestates using the numpad instead of the regular number keys.",
                 s => s.SavestateNumpadKeys, (s, v) => s.SavestateNumpadKeys = v),
