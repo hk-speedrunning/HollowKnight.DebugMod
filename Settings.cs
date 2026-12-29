@@ -1,4 +1,5 @@
 using DebugMod.Keybinds;
+using DebugMod.MonoBehaviours;
 using DebugMod.UI;
 using Modding;
 using System;
@@ -265,7 +266,7 @@ public class Settings
                 s => s.ExpandedInfoPanel, (s, v) => s.ExpandedInfoPanel = v, RebuildInfoPanel),
             // TODO: "Fast-Forward Multiplier": "The time scale used when fast-forward is active."
             BoolMenuEntry("Disable Boss HP Bars", "Make bosses use the default HP bar.",
-                s => s.DisableBossHpBars, (s, v) => s.DisableBossHpBars = v),
+                s => s.DisableBossHpBars, (s, v) => s.DisableBossHpBars = v, RebuildHpBars),
             BoolMenuEntry("Safe Savestate Loading", "Fixes some obscure issues for savestates, but makes loading take longer.",
                 s => s.SafeSaveStateLoading, (s, v) => s.SafeSaveStateLoading = v),
             BoolMenuEntry("Savestate Numpad Keys", "Whether to select savestates using the numpad instead of the regular number keys.",
@@ -277,5 +278,13 @@ public class Settings
     {
         InfoPanel.Instance.Destroy();
         InfoPanel.BuildPanel();
+    }
+
+    private static void RebuildHpBars()
+    {
+        foreach (EnemyHandle enemy in EnemiesPanel.enemyPool)
+        {
+            enemy.DestroyUI();
+        }
     }
 }
