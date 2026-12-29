@@ -1,4 +1,7 @@
 using DebugMod.Keybinds;
+using DebugMod.UI;
+using Modding;
+using System;
 using System.Collections.Generic;
 
 namespace DebugMod;
@@ -23,7 +26,6 @@ public class Settings
     private bool logUnityExceptions = true;
     private bool noclipGivesInvincibility = true;
 
-    // TODO(port): turn these into mod menu config entries
     private float noclipSpeedModifier = 1f;
     private bool altInfoPanel;
     private bool expandedInfoPanel;
@@ -232,5 +234,48 @@ public class Settings
             savestateNumpadKeys = value;
             DebugMod.SaveSettings();
         }
+    }
+    
+    private IMenuMod.MenuEntry BoolMenuEntry(string name, string description,
+        Func<Settings, bool> get, Action<Settings, bool> set, Action apply = null) {
+        return new() {
+            Name = name,
+            Description = description,
+            Values = [ "No", "Yes" ],
+            Saver = opt =>
+            {
+                set(this, opt == 1);
+                apply?.Invoke();
+            },
+            Loader = () => get(this) ? 1 : 0,
+        };
+    }
+
+    public List<IMenuMod.MenuEntry> GetMenuData(IMenuMod.MenuEntry toggleButtonEntry)
+    {
+        return
+        [
+            toggleButtonEntry,
+            // TODO: "Toggle All UI Keybind": "Press this key to toggle DebugMod's UI."
+            // TODO: "Toggle Command Palette Keybind": "Press this key to toggle the command palette."
+            // TODO: "Noclip Speed Multiplier": "You can also hold shift in noclip to get an additional 2x multiplier."
+            BoolMenuEntry("Alternate Info Panel Style", "Adds some decoration to the info panel.",
+                s => s.AltInfoPanel, (s, v) => s.AltInfoPanel = v, RebuildInfoPanel),
+            BoolMenuEntry("Expanded Info Panel", "Shows additional niche info on the info panel.",
+                s => s.ExpandedInfoPanel, (s, v) => s.ExpandedInfoPanel = v, RebuildInfoPanel),
+            // TODO: "Fast-Forward Multiplier": "The time scale used when fast-forward is active."
+            BoolMenuEntry("Disable Boss HP Bars", "Make bosses use the default HP bar.",
+                s => s.DisableBossHpBars, (s, v) => s.DisableBossHpBars = v),
+            BoolMenuEntry("Safe Savestate Loading", "Fixes some obscure issues when using savestates, but makes loading take longer.",
+                s => s.SafeSaveStateLoading, (s, v) => s.SafeSaveStateLoading = v),
+            BoolMenuEntry("Savestate Numpad Keys", "Whether to select savestates using the numpad instead of the regular number keys.",
+                s => s.SavestateNumpadKeys, (s, v) => s.SavestateNumpadKeys = v),
+        ];
+    }
+
+    private static void RebuildInfoPanel()
+    {
+        InfoPanel.Instance.Destroy();
+        InfoPanel.BuildPanel();
     }
 }
