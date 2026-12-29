@@ -1,6 +1,5 @@
 using DebugMod.Helpers;
 using DebugMod.Hitbox;
-using DebugMod.Interop;
 using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
 using DebugMod.SaveStates;
@@ -10,7 +9,6 @@ using DebugMod.UI.CommandPalette;
 using DebugMod.UI.Dialogs;
 using System;
 using System.Drawing;
-using TeamCherry.Localization;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -23,7 +21,7 @@ public class GUIController : MonoBehaviour
     public string respawnSceneWatch;
     internal static readonly HitboxViewer hitboxes = new();
     private Size resolution;
-    internal LanguageCode language;
+    internal LanguageSetting language;
 
     private float? lastRescale;
     private const float RebuildDelay = 0.1f;
@@ -94,7 +92,7 @@ public class GUIController : MonoBehaviour
         {
             CommandPaletteController.Unload();
             resolution = new Size(Screen.width, Screen.height);
-            language = GetLanguage();
+            language = Localization.CurrentLanguage;
 
             if (canvas)
             {
@@ -140,18 +138,6 @@ public class GUIController : MonoBehaviour
         catch (Exception e)
         {
             DebugMod.LogError($"Error building UI: {e}");
-        }
-    }
-
-    private LanguageCode GetLanguage()
-    {
-        if (InteropHelper.IsModInstalled(InteropHelper.I18NModId, "1.1.0"))
-        {
-            return I18NInterop.GetLanguage();
-        }
-        else
-        {
-            return TeamCherry.Localization.Language.CurrentLanguage();
         }
     }
 
@@ -211,7 +197,7 @@ public class GUIController : MonoBehaviour
 
         if (DebugMod.GetSceneName() == "Menu_Title") return;
 
-        LanguageCode currentLanguage = GetLanguage();
+        LanguageSetting currentLanguage = Localization.CurrentLanguage;
         if (language != currentLanguage)
         {
             DebugMod.LogDebug($"Detected language change from {language} to {currentLanguage}, rebuilding UI");

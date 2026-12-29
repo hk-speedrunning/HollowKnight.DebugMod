@@ -5,13 +5,6 @@ namespace DebugMod.Helpers;
 
 internal static class InteropHelper
 {
-    internal static string I18NModId = "org.silksong-modding.i18n";
-
-    internal static IMod GetPlugin(string id)
-    {
-        return ModHooks.GetMod(id);
-    }
-
     internal static bool IsModInstalled(string id)
     {
         return ModHooks.GetMod(id) != null;
