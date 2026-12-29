@@ -400,7 +400,6 @@ public class SaveState
 
         try
         {
-            GameManager.instance.cameraCtrl.PositionToHero(false);
             GameManager.instance.cameraCtrl.isGameplayScene = true;
             GameManager.instance.UpdateUIStateFromGameState();
         }
@@ -420,6 +419,11 @@ public class SaveState
         HeroBox.inactive = DebugMod.heroColliderDisabled;
         HeroController.instance.gameObject.layer = (int)PhysLayers.PLAYER;
         HeroController.instance.FinishedEnteringScene();
+
+        // CameraLockAreas register the hero when a fixed update is running, and the game state is PLAYING or ENTERING_SCENE.
+        // Since we're paused during load, we have to manually enter them.
+        CameraHelper.EnterOverlappingLockAreas();
+        CameraHelper.PositionToHeroInstant(GameManager.instance.cameraCtrl);
 
         RoomSpecific.BackwardsCompat(data.saveScene, ref data.roomSpecificOptions);
 
