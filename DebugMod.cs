@@ -21,7 +21,7 @@ using USceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace DebugMod;
 
-public partial class DebugMod : Mod, ITogglableMod
+public partial class DebugMod : Mod, ITogglableMod, IGlobalSettings<Settings>, IMenuMod
 {
     public const string Id = "io.github.hk-speedrunning.debugmod";
     public static string Version { get; } = typeof(DebugMod).Assembly.GetName().Version.ToString(3);
@@ -52,7 +52,6 @@ public partial class DebugMod : Mod, ITogglableMod
     private Harmony harmony;
 
     public static Settings settings { get; set; } = new();
-    private static bool settingsLoaded;
 
     public static readonly CommandPaletteRegistry CommandPaletteRegistry = new();
 
@@ -97,11 +96,20 @@ public partial class DebugMod : Mod, ITogglableMod
         OnDisable();
         OnDestroy();
     }
+    
+    public void OnLoadGlobal(Settings s) => settings = s;
+    public Settings OnSaveGlobal() => settings;
+
+
+    public List<IMenuMod.MenuEntry> GetMenuData(IMenuMod.MenuEntry? toggleButtonEntry)
+    {
+        return settings.GetMenuData(toggleButtonEntry!.Value);
+    }
+    
+    public bool ToggleButtonInsideMenu => true;
 
     public void Awake()
     {
-        LoadSettings();
-
         if (settings.LogUnityExceptions)
         {
             Application.logMessageReceived += HandleUnityLog;
@@ -194,50 +202,10 @@ public partial class DebugMod : Mod, ITogglableMod
         instance = this;
     }
 
-    private static void LoadSettings()
-    {
-        try
-        {
-            Directory.CreateDirectory(ModBaseDirectory);
-
-            string path = Path.Combine(ModBaseDirectory, "Settings.json");
-
-            if (File.Exists(path))
-            {
-                settings = JsonConvert.DeserializeObject<Settings>(File.ReadAllText(path));
-                settings ??= new Settings();
-                Log("Loaded settings");
-            }
-        }
-        catch (Exception e)
-        {
-            LogError($"Error loading settings: {e}");
-        }
-        finally
-        {
-            // Very important to always set this, as settings can't be saved if false
-            settingsLoaded = true;
-        }
-    }
-
     internal static void SaveSettings()
     {
-        if (!settingsLoaded)
-        {
-            return;
-        }
-
-        settings.binds = new Dictionary<string, Binding>(settings.binds.OrderBy(pair => pair.Key));
-
-        try
-        {
-            string path = Path.Combine(ModBaseDirectory, "Settings.json");
-            File.WriteAllText(path, JsonConvert.SerializeObject(settings, Formatting.Indented));
-        }
-        catch (Exception e)
-        {
-            LogError($"Error saving settings: {e}");
-        }
+        // null while the modding api loads the settings, which goes through the property setters
+        instance?.SaveGlobalSettings();
     }
 
     public static void UpdateBind(string name, Binding? binding)
