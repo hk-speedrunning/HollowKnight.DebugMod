@@ -461,7 +461,7 @@ public class SaveState
     }
 
     //these are toggleable, as they will prevent glitches from persisting
-    private void SaveStateGlitchFixes()
+    internal static void SaveStateGlitchFixes()
     {
         var rb2d = HeroController.instance.GetComponent<Rigidbody2D>();
 
