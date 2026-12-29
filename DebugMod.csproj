@@ -43,6 +43,7 @@
   <ItemGroup>
     <EmbeddedResource Include="Images\**\*.png" />
     <EmbeddedResource Include="Resources\*.jsonc" />
+    <EmbeddedResource Include="languages\*.json" />
   </ItemGroup>
 
   <ItemGroup>
@@ -64,7 +65,6 @@
 	<ItemGroup>
 		<Binaries Include="$(TargetPath)" LocalDir="/" />
 		<Binaries Include="$(TargetDir)/$(TargetName).pdb" LocalDir="/" />
-		<Binaries Include="languages/*.json" LocalDir="languages" />
     <Binaries Include="README.md" LocalDir="/" />
     <None Include="README.md" Pack="True" PackagePath="README.md" />
     <None Include="dist/icon.png" Pack="True" PackagePath="icon.png" />

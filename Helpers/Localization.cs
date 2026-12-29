@@ -1,70 +1,52 @@
-﻿using Newtonsoft.Json;
-using System;
-using System.Collections.Generic;
-using System.IO;
+﻿using System.Collections.Generic;
+using TeamCherry.Localization;
 
 namespace DebugMod.Helpers;
 
+public enum LanguageSetting
+{
+    Default,
+    En,
+    Zh,
+}
+
 internal static class Localization
 {
-    private static readonly List<string> sheets = [$"Mods.{DebugMod.Id}"];
-    private static Dictionary<string, string> fallbackSheet;
+    private static readonly Dictionary<LanguageSetting, Dictionary<string, string>> loadedSheets = [];
 
-    internal static Dictionary<string, string> FallbackSheet
+    internal static LanguageSetting CurrentLanguage
     {
         get
         {
-            if (fallbackSheet == null)
-            {
-                LoadFallbackSheet();
-            }
+            if (DebugMod.settings.Language != LanguageSetting.Default) return DebugMod.settings.Language;
 
-            return fallbackSheet ?? [];
+            return TeamCherry.Localization.Language.CurrentLanguage() switch
+            {
+                LanguageCode.ZH or LanguageCode.ZH_TW => LanguageSetting.Zh,
+                _ => LanguageSetting.En,
+            };
         }
     }
 
-    private static void LoadFallbackSheet()
+    private static Dictionary<string, string> Sheet(LanguageSetting language)
     {
-        // Assemblies hot reloaded by the Modding API have no location
-        string location = typeof(DebugMod).Assembly.Location;
-        if (string.IsNullOrEmpty(location))
+        if (!loadedSheets.TryGetValue(language, out Dictionary<string, string> sheet))
         {
-            return;
+            sheet = JsonUtil.Deserialize<Dictionary<string, string>>($"DebugMod.languages.{language.ToString().ToLowerInvariant()}.json");
+            loadedSheets.Add(language, sheet);
         }
 
-        try
-        {
-            string path = Path.Combine(Path.GetDirectoryName(location), "languages", "en.json");
-            Dictionary<string, object> dictionary = JsonConvert.DeserializeObject<Dictionary<string, object>>(File.ReadAllText(path));
-
-            fallbackSheet = [];
-            foreach (KeyValuePair<string, object> pair in dictionary)
-            {
-                fallbackSheet.Add(pair.Key, (string)pair.Value);
-            }
-        }
-        catch (Exception e)
-        {
-            DebugMod.LogError($"Could not load fallback sheet: {e}");
-            fallbackSheet = [];
-        }
+        return sheet;
     }
 
     internal static string Get(string key)
     {
-        // TODO(port): backport I18N for HK, until then only the english fallback sheet is used
-
-        if (FallbackSheet.TryGetValue(key, out string value))
+        if (Sheet(CurrentLanguage).TryGetValue(key, out string value) || Sheet(LanguageSetting.En).TryGetValue(key, out value))
         {
             return value;
         }
 
         DebugMod.LogError($"'{key}' is not a valid key in the language sheet.");
         return key;
-    }
-
-    internal static void AddSheet(string sheet)
-    {
-        sheets.Add(sheet);
     }
 }

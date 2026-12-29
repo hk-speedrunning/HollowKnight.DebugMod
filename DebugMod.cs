@@ -353,16 +353,6 @@ public partial class DebugMod : Mod, ITogglableMod, IGlobalSettings<Settings>, I
         list.Add(new(label, dataGenerator));
     }
 
-    /// <summary>
-    /// Add a new language sheet to be used when localizing text in the UI. Useful for adding to existing menus.
-    /// </summary>
-    /// <param name="sheet">The name of the sheet, such as Mods.YourModId</param>
-    [PublicAPI]
-    public static void AddTranslationSheet(string sheet)
-    {
-        Localization.AddSheet(sheet);
-    }
-
     public new static void LogDebug(string message)
     {
         ((Loggable)instance).LogDebug(message);

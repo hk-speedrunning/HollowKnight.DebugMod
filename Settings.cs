@@ -1,9 +1,12 @@
+using DebugMod.Helpers;
 using DebugMod.Keybinds;
 using DebugMod.MonoBehaviours;
 using DebugMod.UI;
 using Modding;
 using System;
 using System.Collections.Generic;
+using Newtonsoft.Json;
+using Newtonsoft.Json.Converters;
 
 namespace DebugMod;
 
@@ -36,6 +39,8 @@ public class Settings
     
     private bool safeSavestateLoading;
     private bool savestateNumpadKeys;
+
+    private LanguageSetting language;
 
     public string LastLoadedPack
     {
@@ -236,7 +241,35 @@ public class Settings
             DebugMod.SaveSettings();
         }
     }
+
+    [JsonConverter(typeof(StringEnumConverter))]
+    public LanguageSetting Language
+    {
+        get => language;
+        set
+        {
+            language = value;
+            DebugMod.SaveSettings();
+        }
+    }
     
+    private IMenuMod.MenuEntry EnumMenuEntry<T>(string name, string description,
+        Func<Settings, T> get, Action<Settings, T> set, Action apply = null) where T : Enum
+    {
+        return new()
+        {
+            Name = name,
+            Description = description,
+            Values = Enum.GetNames(typeof(T)),
+            Saver = opt =>
+            {
+                set(this, (T)Enum.ToObject(typeof(T), opt));
+                apply?.Invoke();
+            },
+            Loader = () => Convert.ToInt32(get(this)),
+        };
+    }
+
     private IMenuMod.MenuEntry BoolMenuEntry(string name, string description,
         Func<Settings, bool> get, Action<Settings, bool> set, Action apply = null) {
         return new() {
@@ -257,6 +290,8 @@ public class Settings
         return
         [
             toggleButtonEntry,
+            EnumMenuEntry("Language", "Language override for DebugMod's UI.",
+                g => g.Language, (g, v) => g.Language = v),
             // TODO: "Toggle All UI Keybind": "Press this key to toggle DebugMod's UI."
             // TODO: "Toggle Command Palette Keybind": "Press this key to toggle the command palette."
             // TODO: "Noclip Speed Multiplier": "You can also hold shift in noclip to get an additional 2x multiplier."
