@@ -287,6 +287,8 @@ public class SaveState
 
         // Reset problematic cstates
         HeroController.instance.cState.hazardDeath = false;
+        HeroController.instance.superDash.SendEvent("FSM CANCEL");
+        HeroController.instance.spellControl.SendEvent("FSM CANCEL");
 
         EventRegister.SendEvent("HAZARD RESPAWN RESET");
         #endregion
