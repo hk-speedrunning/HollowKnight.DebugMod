@@ -128,6 +128,11 @@ public static class CommandPaletteCommands
             PlayerData.instance.bossReturnEntryGate = "left1"; // TODO: enter at the correct statue
         }
 #endif
+        if (gate == "elev_entrance")
+        {
+            PlayerData.instance.liftArrival = true;
+        }
+
         SaveState.SaveStateGlitchFixes();
         GameManager.instance.BeginSceneTransition(info);
     }
