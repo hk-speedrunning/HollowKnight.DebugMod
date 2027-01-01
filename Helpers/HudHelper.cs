@@ -74,4 +74,10 @@ public static class HudHelper
         darknessControl.SendEvent("SCENE RESET");
     }
 
+    public static void CloseDialogue()
+    {
+        PlayMakerFSM.BroadcastEvent("BOX DOWN");
+        PlayMakerFSM.BroadcastEvent("BOX DOWN DREAM");
+        PlayMakerFSM.BroadcastEvent("CONVO CANCEL");
+    }
 }

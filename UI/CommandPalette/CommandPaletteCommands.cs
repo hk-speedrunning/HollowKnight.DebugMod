@@ -103,6 +103,7 @@ public static class CommandPaletteCommands
     {
         if (UIManager.instance.uiState.ToString() == "PAUSED")
             yield return GameManager.instance.PauseGameToggle();
+        HudHelper.CloseDialogue();
         
         SceneLoadInfo info = new()
         {

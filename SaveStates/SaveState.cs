@@ -294,8 +294,7 @@ public class SaveState
         #endregion
 
         // Close dialogue
-        PlayMakerFSM.BroadcastEvent("BOX DOWN DREAM");
-        PlayMakerFSM.BroadcastEvent("CONVO CANCEL");
+        HudHelper.CloseDialogue();
         // If another scene load operation is in progress, loading the scene will hang
         yield return ScenePreloader.FinishPendingOperations();
         ScenePreloader.Cleanup();
