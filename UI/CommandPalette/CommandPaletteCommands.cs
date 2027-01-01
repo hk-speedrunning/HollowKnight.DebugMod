@@ -4,6 +4,8 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using UnityEngine;
+using USceneManager = UnityEngine.SceneManagement.SceneManager;
 
 namespace DebugMod.UI.CommandPalette;
 
@@ -106,6 +108,7 @@ public static class CommandPaletteCommands
         {
             SceneName = scene,
             EntryGateName = gate,
+            PreventCameraFadeOut = true,
         };
         if (dreamReturnScenes.TryGetValue(scene, out string dreamReturnScene))
         {
@@ -114,14 +117,12 @@ public static class CommandPaletteCommands
 
         if (gate == "door1" && dreamReturnScenes.ContainsKey(scene))
         {
-            info.PreventCameraFadeOut = true;
             // prevent the knight from moving during dream wakeup animation
             HeroController.instance.EnterWithoutInput(true);
         }
 #if !HK1315_OR_OLDER
         if (gate == "door_dreamEnter")
         {
-            info.PreventCameraFadeOut = true;
             info.Visualization = GameManager.SceneLoadVisualizations.GodsAndGlory;
 
             PlayerData.instance.dreamReturnScene = "GG_Workshop";
@@ -134,7 +135,30 @@ public static class CommandPaletteCommands
         }
 
         SaveState.SaveStateGlitchFixes();
+
+#if !HK1221_OR_OLDER
+        info.EntryGateName = "dreamGate"; // skips the entry animation, works with inactive TransitionPoints
         GameManager.instance.BeginSceneTransition(info);
+
+#if !HK1221_OR_OLDER
+        GameManager.instance.sceneLoad.ActivationComplete += () =>
+            HeroController.instance.transform.position = TransitionSpawnPosition(info.SceneName, gate);
+    }
+
+    private static Vector2 TransitionSpawnPosition(string scene, string gateName)
+    {
+        TransitionPoint gate = USceneManager.GetSceneByName(scene).GetRootGameObjects()
+            .SelectMany(go => go.GetComponentsInChildren<TransitionPoint>(true))
+            .FirstOrDefault(tp => tp.name == gateName)
+            ?? throw new InvalidOperationException($"No TransitionPoint {gateName} in {scene}");
+
+        if (gate.GetGatePosition() == GlobalEnums.GatePosition.door)
+        {
+            return HeroController.instance.FindGroundPoint(gate.transform.position);
+        }
+
+        // every transition either has a respawnMarker or is a door
+        return gate.respawnMarker.transform.position;
     }
 
     #endregion
