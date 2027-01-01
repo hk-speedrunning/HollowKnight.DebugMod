@@ -63,4 +63,15 @@ public static class HudHelper
 
         GameManager.instance.soulVessel_fsm.SendEvent("MP RESERVE UP");
     }
+
+    public static void RefreshLantern()
+    {
+        var hero = HeroController.instance;
+        PlayMakerFSM darknessControl = hero.vignetteFSM;
+        int darknessLevel = darknessControl.FsmVariables.GetFsmInt("Darkness Level").Value;
+
+        hero.SetDarkness(darknessLevel);
+        darknessControl.SendEvent("SCENE RESET");
+    }
+
 }

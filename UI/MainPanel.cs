@@ -466,7 +466,11 @@ public class MainPanel : CanvasPanel
         }
 
         AppendSectionHeader("CATEGORY_ITEMS");
-        AppendItemTile("ITEMS_LANTERN", nameof(PlayerData.hasLantern), "Inv_Lantern");
+        AppendLabeledTile("ITEMS_LANTERN", () => PlayerData.instance.hasLantern, () =>
+        {
+            PlayerData.instance.SetBool(nameof(PlayerData.hasLantern), !PlayerData.instance.hasLantern);
+            HudHelper.RefreshLantern();
+        }, image: "Inv_Lantern");
         AppendItemTile("ITEMS_TRAMPASS", nameof(PlayerData.hasTramPass), "Inv_TramPass");
         AppendLabeledTile("ITEMS_MAPANDQUILL", () => PlayerData.instance.hasQuill, () =>
         {
