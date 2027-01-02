@@ -116,11 +116,6 @@ public static class CommandPaletteCommands
             PlayerData.instance.dreamReturnScene = dreamReturnScene;
         }
 
-        if (gate == "door1" && dreamReturnScenes.ContainsKey(scene))
-        {
-            // prevent the knight from moving during dream wakeup animation
-            HeroController.instance.EnterWithoutInput(true);
-        }
 #if !HK1315_OR_OLDER
         if (gate == "door_dreamEnter")
         {
@@ -143,8 +138,22 @@ public static class CommandPaletteCommands
 
 #if !HK1221_OR_OLDER
         GameManager.instance.sceneLoad.ActivationComplete += () =>
+        {
             HeroController.instance.transform.position = TransitionSpawnPosition(info.SceneName, gate);
+            // Without this, some locations like Dream_01_False_Knight/door1 make the player invisible and run a wakeup animation.
+            DisableDreamEntry();
+        };
+#endif
     }
+
+#if !HK1221_OR_OLDER
+    private static void DisableDreamEntry()
+    {
+        foreach (PlayMakerFSM fsm in PlayMakerFSM.FsmList.Where(IsDreamEntry).ToList())
+            fsm.enabled = false;
+    }
+
+    private static bool IsDreamEntry(PlayMakerFSM fsm) => fsm.FsmName == "Control" && fsm.gameObject.name is "Dream Entry" or "Dream Entry Grimm";
 
     private static Vector2 TransitionSpawnPosition(string scene, string gateName)
     {
